@@ -70,7 +70,7 @@ Automatizar configuração de Claude Code e Gemini CLI para projetos de desenvol
 ### 🚧 O que ESTÁ EM DESENVOLVIMENTO:
 
 #### MVP - 7 Fases (0 de 80 horas completas):
-- [ ] **FASE 0**: Setup (4h) - Instalar deps, copiar DIS
+- [x] **FASE 0**: Setup (4h) - Instalar deps, copiar DIS
 - [ ] **FASE 1**: Analisador de Projeto (12h) - analisador_projeto.py
 - [ ] **FASE 1.5**: Organizador de Projetos (12h) - 6 módulos ⭐ NOVO
 - [ ] **FASE 2**: Geradores de Config (16h) - gerador_claude.py, gerador_gemini.py

@@ -205,6 +205,7 @@ PLANO-MVP-V1.0-INTEGRADO-FINAL.md
 | Fase | Documentos principais |
 |---|---|
 | **FASE 0** | [MAPA-EXECUCAO-MVP.md](MAPA-EXECUCAO-MVP.md) → FASE 0 (Agente: **DevOps Engineer**) |
+| **FASE 0.5** | Teste de Resiliência (Agente: **QA Engineer**) |
 | **FASE 1** | [agent-backend-developer.md](../agents/agent-backend-developer.md) (Supervisão: **Tech Lead**) |
 | **FASE 1.5** | [agent-project-organizer.md](../agents/agent-project-organizer.md) + [FEATURE-PROJECT-ORGANIZATION.md](FEATURE-PROJECT-ORGANIZATION.md) |
 | **FASE 2** | [agent-backend-developer.md](../agents/agent-backend-developer.md) + [agent-technical-writer.md](../agents/agent-technical-writer.md) |
