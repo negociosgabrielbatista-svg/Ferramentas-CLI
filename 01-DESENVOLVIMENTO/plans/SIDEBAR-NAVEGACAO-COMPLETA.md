@@ -158,7 +158,27 @@ PLANO-MVP-V1.0-INTEGRADO-FINAL.md
 
 #### 📚 DOCS (Documentação Técnica)
 
-(Restante da seção permanece igual)
+##### 📂 [docs/](../docs/)
+**O QUE É**: Documentação técnica detalhada do projeto.
+**USE QUANDO**: Precisar de informações aprofundadas sobre a arquitetura, guias de início rápido, padrões de código e solução de problemas.
+
+###### 1. 🚀 [GUIA-INICIO-RAPIDO.md](../docs/GUIA-INICIO-RAPIDO.md)
+- Setup em 5 minutos.
+
+###### 2. 🏗️ [ARQUITETURA.md](../docs/ARQUITETURA.md)
+- Visão geral da estrutura do sistema e componentes.
+
+###### 3. 💡 [PADROES-CODIGO.md](../docs/PADROES-CODIGO.md)
+- Diretrizes e melhores práticas de codificação.
+
+###### 4. 📊 [FLOWCHART.md](../docs/FLOWCHART.md)
+- Diagramas visuais dos fluxos do sistema.
+
+###### 5. 🧩 [DIS-INTEGRATION.md](../docs/DIS-INTEGRATION.md)
+- Detalhes da integração com o Documentation Intelligence System.
+
+###### 6. 🛠️ [TROUBLESHOOTING.md](../docs/TROUBLESHOOTING.md)
+- Guia para diagnosticar e resolver problemas comuns.
 
 ---
 
@@ -236,6 +256,9 @@ AI_DevTools_CLI_V2/
 │   │   ├── core/
 │   │   ├── dis/
 │   │   └── cli/
+│   │       ├── __init__.py
+│   │       ├── auto_configurador.py
+│   │       └── resilience_wrapper.py
 │   │
 │   ├── tests/                                ⭐ TESTES
 │   │   ├── unit/

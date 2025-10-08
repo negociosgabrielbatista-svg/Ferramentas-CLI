@@ -111,6 +111,9 @@ cat 01-DESENVOLVIMENTO/plans/SIDEBAR-NAVEGACAO-COMPLETA.md
 cat 01-DESENVOLVIMENTO/plans/MAPA-EXECUCAO-MVP.md
 ```
 
+#### 2.1. Continuar de Onde Parou
+- **Revisar logs de sessão e handoffs:** Antes de iniciar qualquer tarefa, sempre revise os logs das sessões anteriores (`.ai-workspace/sessions/`) e os handoffs pendentes (`.ai-workspace/handoffs/to_claude_*.md`) para garantir a continuidade do trabalho e evitar retrabalho.
+
 #### 3. Identificar Fase Atual (1 min)
 ```bash
 # Ver progresso no MAPA
@@ -414,6 +417,8 @@ AI_DevTools_CLI_V2/
 - [ ] Marcar fase como completa no MAPA
 - [ ] Criar handoff se necessário
 - [ ] Identificar próxima fase
+- [ ] **Criar Commit por Tarefa:** Sempre crie um commit atômico para cada tarefa concluída.
+- [ ] **Criar Pull Request:** Ao final de cada reinício de sessão, crie um Pull Request para integrar suas mudanças.
 
 ---
 

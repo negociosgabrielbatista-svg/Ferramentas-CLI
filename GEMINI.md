@@ -36,6 +36,9 @@ ls -t .ai-workspace/sessions/*.md | head -5
 # - Padroes estabelecidos
 ```
 
+#### 2.1. Continuar de Onde Parou
+- **Revisar logs de sessão e handoffs:** Antes de iniciar qualquer tarefa, sempre revise os logs das sessões anteriores (`.ai-workspace/sessions/`) e os handoffs pendentes (`.ai-workspace/handoffs/to_gemini_*.md`) para garantir a continuidade do trabalho e evitar retrabalho.
+
 #### 3. Auto-Avaliacao (Score 0-100)
 
 Execute checklist antes de comecar:
@@ -188,6 +191,9 @@ AI_DevTools_CLI_V2/
 │   │   ├── core/
 │   │   ├── dis/
 │   │   └── cli/
+│   │       ├── __init__.py
+│   │       ├── auto_configurador.py
+│   │       └── resilience_wrapper.py  # NOVO: Wrapper de resiliência
 │   │
 │   ├── tests/
 │   │   ├── unit/
@@ -368,6 +374,7 @@ print(f"LlamaIndex: {resultado['processados']} docs, {resultado['tempo']:.2f}s")
 - "Debugar erro intermitente em X"
 - "Investigar memory leak em Y"
 - "Analisar stack trace de Z"
+- **"Analisar falhas e retries do wrapper de resiliência"**
 
 **Como Executar:**
 
@@ -683,6 +690,7 @@ python dis_main.py context "pytest testing best practices coverage"
 | Geracao de CLAUDE.md | < 2s | time |
 | Query DIS | < 50ms | time |
 | Processar 100 docs | < 10s | logging |
+| **Resilience Wrapper** | **99% retry success** | **Testes E2E** |
 
 ### Memory Targets
 
@@ -746,6 +754,9 @@ pytest --cov=01-DESENVOLVIMENTO/src --cov-report=html 01-DESENVOLVIMENTO/tests/
 
 # Benchmark tests
 pytest --benchmark-only 01-DESENVOLVIMENTO/tests/
+
+# Testar o Resilience Wrapper (exemplo, o comando real dependerá da implementação)
+ai-config --test-resilience --command "seu comando normal"
 ```
 
 ### Database
@@ -823,6 +834,14 @@ mkdir -p .ai-workspace/backups/2025-10-07_16-00/
 cp -r 01-DESENVOLVIMENTO .ai-workspace/backups/2025-10-07_16-00/
 ```
 
+5. **Criar Commit e Pull Request**
+- **Commit por tarefa:** Sempre crie um commit atômico para cada tarefa concluída.
+- **Pull Request:** Ao final de cada reinício de sessão, crie um Pull Request para integrar suas mudanças.
+```bash
+mkdir -p .ai-workspace/backups/2025-10-07_16-00/
+cp -r 01-DESENVOLVIMENTO .ai-workspace/backups/2025-10-07_16-00/
+```
+
 ---
 
 ## TROUBLESHOOTING COMUM
@@ -861,3 +880,182 @@ conn = sqlite3.connect('database.db', timeout=10.0)
 **Ferramenta:** Gemini CLI
 **Projeto:** AI DevTools CLI V2
 **Claude Integration:** ATIVO
+
+
+-- ##VEJA AQUI##
+Conteúdo para atualização manual do `GEMINI.md`:
+
+  1. Na seção `## ARQUITETURA DO SISTEMA`:
+
+  Localize a subseção ### Estrutura de Pastas e adicione resilience_wrapper.py na pasta cli/:
+
+    1 AI_DevTools_CLI_V2/
+    2 │
+    3 ├── 00-PLANEJAMENTO/
+    4 │   ├── PLANO-MVP-V1.0-INTEGRADO-FINAL.md
+    5 │   └── ...
+    6 │
+    7 ├── 01-DESENVOLVIMENTO/
+    8 │   ├── plans/
+    9 │   │   ├── README.md
+   10 │   │   └── ...
+   11 │   │
+   12 │   ├── agents/
+   13 │   │   ├── README.md
+   14 │   │   └── ...
+   15 │   │
+   16 │   ├── docs/
+   17 │   │   ├── GUIA-INICIO-RAPIDO.md
+   18 │   │   └── ...
+   19 │   │
+   20 │   ├── src/
+   21 │   │   ├── core/
+   22 │   │   │   ├── __init__.py
+   23 │   │   │   ├── analisador_projeto.py
+   24 │   │   │   └── ...
+   25 │   │   ├── dis/
+   26 │   │   │   ├── __init__.py
+   27 │   │   │   └── dis_integration.py
+   28 │   │   └── cli/
+   29 │   │       ├── __init__.py
+   30 │   │       ├── auto_configurador.py
+   31 │   │       └── resilience_wrapper.py  # NOVO: Wrapper de resiliência
+   32 │   │
+   33 │   ├── templates/
+   34 │   │   ├── claude/
+   35 │   │   └── gemini/
+   36 │   │
+   37 │   ├── tests/
+   38 │   │   ├── unit/
+   39 │   │   └── e2e/
+   40 │   │
+   41 │   └── data/
+   42 │       └── dis/
+   43 │           └── documentation.db
+   44 │
+   45 ├── 02-RECURSOS/
+   46 │   └── Contexto_Completo/
+   47 │       └── data_intelligence_subsystem/
+   48 │           └── dis_data/
+   49 │               └── documentation.db  # Fonte original
+   50 │
+   51 ├── CLAUDE.md
+   52 ├── GEMINI.md
+   53 └── README.md
+
+  2. Na seção `## TAREFAS TIPICAS PARA GEMINI`:
+
+  Adicione uma nova tarefa para análise e depuração do wrapper de resiliência, ou ajuste uma existente   
+  para incluir isso. Por exemplo, na seção de Debugging Complexo:
+
+   1 ### 3. DEBUGGING COMPLEXO
+   2 
+   3 **Quando Claude solicitar:**
+   4 - "Debugar erro intermitente em X"
+   5 - "Investigar memory leak em Y"
+   6 - "Analisar stack trace de Z"
+   7 - **"Analisar falhas e retries do wrapper de resiliência"**
+   8 
+   9 **Como Executar:**
+  Exemplo: Detectar memory leaks no analisador_projeto
+  import tracemalloc
+  import gc
+  import sys
+  from pathlib import Path
+
+  Adicionar o caminho do src ao sys.path
+  sys.path.insert(0, str(Path(__file__).parent.parent / '01-DESENVOLVIMENTO/src'))
+  from core.analisador_projeto import AnalisadorProjeto
+
+  Iniciar tracking
+  tracemalloc.start()
+
+  Executar codigo suspeito
+  for i in range(100):
+      analisador = AnalisadorProjeto("./01-DESENVOLVIMENTO/examples/full-stack")
+      resultado = analisador.analisar()
+      del analisador
+      del resultado
+
+  Snapshot
+  snapshot = tracemalloc.take_snapshot()
+  top_stats = snapshot.statistics('lineno')
+
+  Reportar top 10 alocacoes
+  print("Top 10 memory allocations:")
+  for stat in top_stats[:10]:
+      print(stat)
+
+  tracemalloc.stop()
+
+# Exemplo: Testar o wrapper de resiliência (simulando falha)
+# Você precisaria de um script que simule a falha da API para testar o wrapper.
+# Por exemplo, um script Python que falha após X chamadas.
+# python 01-DESENVOLVIMENTO/src/cli/resilience_wrapper.py --comando-que-falha  Exemplo: Testar o wrapper de resiliência (simulando falha)
+  Você precisaria de um script que simule a falha da API para testar o wrapper.
+  Por exemplo, um script Python que falha após X chamadas.
+  python 01-DESENVOLVIMENTO/src/cli/resilience_wrapper.py --comando-que-falha  
+   1 
+   2 **Informacoes a Reportar:**
+   3 - Tipo de problema (leak, crash, lentidao, falha de API)
+   4 - Stack trace completo
+   5 - Condicoes de reproducao
+   6 - Causa provavel
+   7 - Solucao proposta
+
+  3. Na seção `## METRICAS E BENCHMARKS`:
+
+  Adicione uma nova métrica para o wrapper de resiliência em ### Performance Targets:
+
+   1 ### Performance Targets
+   2 
+   3 | Operacao | Target | Metodo |
+   4 |----------|--------|--------|
+   5 | Analise de projeto | < 5s | cProfile |
+   6 | Geracao de CLAUDE.md | < 2s | time |
+   7 | Query DIS | < 50ms | time |
+   8 | Processar 100 docs | < 10s | logging |
+   9 | **Resilience Wrapper** | **99% retry success** | **Testes E2E** |
+
+  4. Na seção `## COMANDOS UTEIS`:
+
+  Adicione um comando para testar o wrapper de resiliência:
+
+   1 ### Testing
+  Run all tests
+  pytest 01-DESENVOLVIMENTO/tests/
+
+  Coverage
+  pytest --cov=01-DESENVOLVIMENTO/src --cov-report=html 01-DESENVOLVIMENTO/tests/
+
+  Benchmark tests
+  pytest --benchmark-only 01-DESENVOLVIMENTO/tests/
+
+  Testar o Resilience Wrapper (exemplo, o comando real dependerá da implementação)
+  ai-config --test-resilience --command "seu comando normal"
+
+   1 
+   2 ---
+   3 
+   4 Por favor, faça essas atualizações manualmente no seu `GEMINI.md`.
+   5 
+   6 Estou pronto para você abrir uma nova janela de contexto e me dar as próximas
+     instruções.
+
+> vc nao consegue editar só esse arquivo?
+
+✦ Sim, posso tentar editar apenas o GEMINI.md usando o comando replace. A falha anterior da API foi um
+  erro de RESOURCE_EXHAUSTED, o que sugere um limite de taxa ou sobrecarga temporária, não um problema
+  inerente ao replace.
+
+  Vou tentar fazer a atualização agora. Se falhar novamente, voltaremos à opção de atualização manual.
+
+  Vou construir a chamada replace para atualizar o GEMINI.md com o conteúdo que gerei anteriormente.Sim, 
+  posso tentar editar apenas o GEMINI.md usando o comando replace. A falha anterior da API foi um erro de
+   RESOURCE_EXHAUSTED, o que sugere um limite de taxa ou sobrecarga temporária, não um problema inerente 
+  ao replace.
+
+  Vou tentar fazer a atualização agora. Se falhar novamente, voltaremos à opção de atualização manual.   
+
+  Vou construir a chamada replace para atualizar o GEMINI.md com o conteúdo que gerei anteriormente.     
+✕ [API Error: Model stream ended without a finish reason.]
