@@ -44,50 +44,13 @@
 4. Ja existe alguma convencao de estrutura que prefere?
 5. Precisa de pastas especificas? (docs, tests, examples, etc)
 
-#### Comando de Analise
+#### Comando de Analise (Usando AnalisadorEstrutura)
 ```python
-import os
-from pathlib import Path
-from collections import defaultdict
+from core.analisador_estrutura import AnalisadorEstrutura
 
-def analisar_projeto(projeto_path: str) -> dict:
-    """Analisa estrutura atual do projeto"""
-    path = Path(projeto_path)
-
-    analise = {
-        "total_arquivos": 0,
-        "total_pastas": 0,
-        "tipos_arquivo": defaultdict(int),
-        "profundidade_maxima": 0,
-        "arquivos_raiz": [],
-        "pastas_raiz": []
-    }
-
-    # Escanear estrutura
-    for item in path.rglob("*"):
-        if item.is_file():
-            analise["total_arquivos"] += 1
-            analise["tipos_arquivo"][item.suffix] += 1
-
-            # Se na raiz
-            if item.parent == path:
-                analise["arquivos_raiz"].append(item.name)
-
-        elif item.is_dir():
-            analise["total_pastas"] += 1
-
-            # Se na raiz
-            if item.parent == path:
-                analise["pastas_raiz"].append(item.name)
-
-            # Calcular profundidade
-            profundidade = len(item.relative_to(path).parts)
-            analise["profundidade_maxima"] = max(
-                analise["profundidade_maxima"],
-                profundidade
-            )
-
-    return analise
+def analisar_projeto_atual(projeto_path: str) -> dict:
+    analisador = AnalisadorEstrutura(projeto_path)
+    return analisador.executar_analise()
 ```
 
 ---
@@ -180,6 +143,9 @@ projeto/
 ├── 00-PLANEJAMENTO/       # Planos, PRD, roadmap
 ├── 01-DESENVOLVIMENTO/    # Codigo e recursos dev
 │   ├── src/
+│   │   ├── core/
+│   │   ├── dis/
+│   │   └── cli/
 │   ├── tests/
 │   ├── docs/
 │   ├── agents/           # Agentes especializados
@@ -221,226 +187,38 @@ projeto/
 
 ### FASE 3: APROVACAO DO USUARIO (10%)
 
-#### Processo de Validacao
+
+
+#### Processo de Validacao (Usando ApresentadorProposta)
+
+
 
 ```python
-def apresentar_proposta(estrutura_proposta: dict) -> bool:
-    """Apresenta proposta ao usuario e pede aprovacao"""
 
-    print("\n" + "="*70)
-    print("  PROPOSTA DE ESTRUTURA")
-    print("="*70 + "\n")
+from cli.apresentador_proposta import ApresentadorProposta
 
-    # Mostrar estrutura visual
-    print("Estrutura proposta:")
-    print_tree(estrutura_proposta)
 
-    print("\n" + "="*70)
-    print("\nBeneficios:")
-    print("- Organizacao clara e profissional")
-    print("- Facil de navegar")
-    print("- Separacao de responsabilidades")
-    print("- Escalavel")
-    print("\nMudancas:")
-    print("- Arquivos serao movidos")
-    print("- Novas pastas serao criadas")
-    print("- README.md sera atualizado")
 
-    print("\n" + "="*70)
+def apresentar_proposta_ao_usuario(proposta: dict) -> bool:
 
-    resposta = input("\nAprovar esta estrutura? (s/n): ").lower()
-    return resposta == 's'
+    apresentador = ApresentadorProposta(proposta)
+
+    return apresentador.apresentar_e_confirmar()
+
 ```
 
 ---
 
 ### FASE 4: IMPLEMENTACAO (30%)
 
-#### Script de Reorganizacao
+#### Script de Reorganizacao (Usando ExecutorReorganizacao)
 
 ```python
-# reorganizar_projeto.py
-"""
-Script para reorganizar projeto seguindo estrutura aprovada
-"""
-import shutil
-from pathlib import Path
-from typing import Dict, List
-import logging
+from core.executor_reorganizacao import ExecutorReorganizacao
 
-logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger(__name__)
-
-class ProjetoOrganizer:
-    """Organiza projeto criando estrutura e movendo arquivos"""
-
-    def __init__(self, projeto_path: str, estrutura: Dict):
-        self.path = Path(projeto_path)
-        self.estrutura = estrutura
-        self.backup_path = self.path / "_backup_antes_organizacao"
-
-    def executar(self):
-        """Executa reorganizacao completa"""
-        logger.info("Iniciando reorganizacao...")
-
-        # 1. Criar backup
-        self._criar_backup()
-
-        # 2. Criar nova estrutura
-        self._criar_estrutura()
-
-        # 3. Mover arquivos
-        self._mover_arquivos()
-
-        # 4. Gerar documentacao
-        self._gerar_docs()
-
-        # 5. Validar
-        self._validar()
-
-        logger.info("Reorganizacao completa!")
-
-    def _criar_backup(self):
-        """Cria backup completo antes de reorganizar"""
-        logger.info(f"Criando backup em {self.backup_path}")
-
-        if self.backup_path.exists():
-            shutil.rmtree(self.backup_path)
-
-        # Copiar tudo exceto venv, node_modules, .git
-        shutil.copytree(
-            self.path,
-            self.backup_path,
-            ignore=shutil.ignore_patterns(
-                'venv', 'node_modules', '.git', '__pycache__',
-                '_backup_*'
-            )
-        )
-
-    def _criar_estrutura(self):
-        """Cria estrutura de pastas"""
-        logger.info("Criando estrutura de pastas...")
-
-        for pasta in self.estrutura["pastas"]:
-            pasta_path = self.path / pasta
-            pasta_path.mkdir(parents=True, exist_ok=True)
-            logger.info(f"  Criada: {pasta}")
-
-            # Criar README.md em cada pasta principal
-            if "/" not in pasta:  # Pasta de nivel 1
-                self._criar_readme_pasta(pasta_path, pasta)
-
-    def _criar_readme_pasta(self, pasta_path: Path, nome: str):
-        """Cria README.md descrevendo a pasta"""
-        descricoes = {
-            "00-PLANEJAMENTO": "Planejamento, roadmaps, PRDs e especificacoes",
-            "01-DESENVOLVIMENTO": "Codigo-fonte, testes e documentacao tecnica",
-            "02-RECURSOS": "Recursos externos, referencias e dependencias",
-            "src": "Codigo-fonte principal do projeto",
-            "tests": "Testes unitarios, integracao e E2E",
-            "docs": "Documentacao geral do projeto",
-            "data": "Dados, databases e datasets",
-        }
-
-        readme = pasta_path / "README.md"
-        conteudo = f"""# {nome.replace('-', ' ').title()}
-
-{descricoes.get(nome, f"Pasta {nome}")}
-
-## Conteudo
-
-[Descrever conteudo especifico desta pasta]
-
----
-
-**Criado em:** {Path.cwd()}
-**Organizacao:** Automatica via AI DevTools
-"""
-        readme.write_text(conteudo, encoding='utf-8')
-
-    def _mover_arquivos(self):
-        """Move arquivos para nova estrutura"""
-        logger.info("Movendo arquivos...")
-
-        for origem, destino in self.estrutura["movimentacoes"].items():
-            origem_path = self.path / origem
-            destino_path = self.path / destino
-
-            if not origem_path.exists():
-                logger.warning(f"  Arquivo nao existe: {origem}")
-                continue
-
-            # Criar pasta de destino se nao existir
-            destino_path.parent.mkdir(parents=True, exist_ok=True)
-
-            # Mover arquivo
-            shutil.move(str(origem_path), str(destino_path))
-            logger.info(f"  Movido: {origem} -> {destino}")
-
-    def _gerar_docs(self):
-        """Gera documentacao da estrutura"""
-        logger.info("Gerando documentacao...")
-
-        # Atualizar README.md principal
-        readme = self.path / "README.md"
-
-        if readme.exists():
-            # Adicionar secao de estrutura
-            conteudo = readme.read_text(encoding='utf-8')
-
-            secao_estrutura = """
----
-
-## Estrutura do Projeto
-
-```
-"""
-            secao_estrutura += self._gerar_tree()
-            secao_estrutura += """
-```
-
-Organizado automaticamente por AI DevTools CLI.
-"""
-
-            # Adicionar no final
-            conteudo += secao_estrutura
-            readme.write_text(conteudo, encoding='utf-8')
-
-    def _gerar_tree(self) -> str:
-        """Gera visualizacao tree da estrutura"""
-        tree = []
-
-        def add_to_tree(path: Path, prefix: str = ""):
-            items = sorted(path.iterdir(), key=lambda x: (x.is_file(), x.name))
-
-            for i, item in enumerate(items):
-                is_last = i == len(items) - 1
-                connector = "└── " if is_last else "├── "
-
-                tree.append(f"{prefix}{connector}{item.name}")
-
-                if item.is_dir() and not item.name.startswith('.'):
-                    extension = "    " if is_last else "│   "
-                    add_to_tree(item, prefix + extension)
-
-        tree.append(f"{self.path.name}/")
-        add_to_tree(self.path)
-
-        return "\n".join(tree)
-
-    def _validar(self):
-        """Valida reorganizacao"""
-        logger.info("Validando reorganizacao...")
-
-        # Verificar se todas as pastas foram criadas
-        for pasta in self.estrutura["pastas"]:
-            pasta_path = self.path / pasta
-            if not pasta_path.exists():
-                logger.error(f"  ERRO: Pasta nao criada: {pasta}")
-            else:
-                logger.info(f"  OK: {pasta}")
-
-        logger.info("Validacao completa!")
+def executar_reorganizacao_projeto(projeto_path: str, proposta: dict) -> bool:
+    executor = ExecutorReorganizacao(projeto_path, proposta)
+    return executor.executar()
 ```
 
 ---
@@ -621,23 +399,49 @@ codigo_docs/
 ## COMANDOS UTEIS
 
 ### Analisar Projeto
-```bash
-python -m agents.project_organizer analyze ./projeto
+```python
+from core.analisador_estrutura import AnalisadorEstrutura
+analisador = AnalisadorEstrutura("./projeto")
+analise = analisador.executar_analise()
 ```
 
-### Propor Estrutura
-```bash
-python -m agents.project_organizer propose ./projeto --tipo rag_system
+### Classificar Projeto
+```python
+from core.classificador_projeto import ClassificadorProjeto
+from core.analisador_projeto import AnalisadorProjeto # Necessario para analise_stack
+
+analisador_estrutura = AnalisadorEstrutura("./projeto")
+analise_estrutura = analisador_estrutura.executar_analise()
+
+analisador_projeto = AnalisadorProjeto("./projeto")
+analise_stack = analisador_projeto.analisar()
+
+classificador = ClassificadorProjeto(analise_estrutura, analise_stack)
+tipo_projeto = classificador.classificar()
+```
+
+### Gerar Proposta
+```python
+from core.gerador_proposta import GeradorProposta
+
+gerador = GeradorProposta(tipo_projeto, analise_estrutura)
+proposta = gerador.gerar()
+```
+
+### Apresentar Proposta
+```python
+from cli.apresentador_proposta import ApresentadorProposta
+
+apresentador = ApresentadorProposta(proposta)
+aprovado = apresentador.apresentar_e_confirmar()
 ```
 
 ### Reorganizar
-```bash
-python -m agents.project_organizer reorganize ./projeto --confirm
-```
+```python
+from core.executor_reorganizacao import ExecutorReorganizacao
 
-### Validar Estrutura
-```bash
-python -m agents.project_organizer validate ./projeto
+executor = ExecutorReorganizacao("./projeto", proposta)
+sucesso = executor.executar()
 ```
 
 ---
@@ -647,31 +451,23 @@ python -m agents.project_organizer validate ./projeto
 ### Exemplo 1: Criar Projeto RAG do Zero
 
 ```python
-from agents.project_organizer import ProjetoOrganizer
+from core.executor_reorganizacao import ExecutorReorganizacao
+from core.gerador_proposta import GeradorProposta
+from core.templates_estrutura import ESTRUTURAS_TEMPLATES
 
-# Criar organizador
-org = ProjetoOrganizer("./meu-rag-system")
-
-# Definir estrutura
-estrutura = {
-    "tipo": "rag_system",
-    "pastas": [
-        "src/core",
-        "src/embeddings",
-        "src/retrieval",
-        "src/llm",
-        "data/documents",
-        "data/embeddings",
-        "tests/unit",
-        "tests/integration",
-        "docs/guides",
-        "docs/api"
-    ]
+# Simular uma proposta para um projeto RAG
+proposta_rag = {
+    "tipo_template": "RAG_SYSTEM", # Exemplo de um novo template
+    "estrutura_sugerida": ESTRUTURAS_TEMPLATES["DEVELOPMENT"]["estrutura"], # Usar um template existente por simplicidade
+    "movimentacoes": [],
+    "justificativa": ["Criacao de estrutura para RAG System"]
 }
 
-# Criar
-org.criar_estrutura(estrutura)
-org.gerar_docs()
+# Criar organizador
+executor = ExecutorReorganizacao("./meu-rag-system", proposta_rag)
+
+# Executar (isso criaria a estrutura e arquivos)
+executor.executar()
 
 print("Projeto RAG criado!")
 ```
@@ -679,25 +475,47 @@ print("Projeto RAG criado!")
 ### Exemplo 2: Reorganizar Projeto Existente
 
 ```python
-from agents.project_organizer import ProjetoOrganizer
+from core.analisador_estrutura import AnalisadorEstrutura
+from core.analisador_projeto import AnalisadorProjeto
+from core.classificador_projeto import ClassificadorProjeto
+from core.gerador_proposta import GeradorProposta
+from cli.apresentador_proposta import ApresentadorProposta
+from core.executor_reorganizacao import ExecutorReorganizacao
 
 # Analisar projeto bagunçado
-org = ProjetoOrganizer("./projeto-desorganizado")
-analise = org.analisar()
+projeto_path = "./projeto-desorganizado"
+analisador_estrutura = AnalisadorEstrutura(projeto_path)
+analise_estrutura = analisador_estrutura.executar_analise()
 
-print(f"Encontrados {analise['total_arquivos']} arquivos")
-print(f"Profundidade maxima: {analise['profundidade_maxima']}")
+analisador_projeto = AnalisadorProjeto(projeto_path)
+analise_stack = analisador_projeto.analisar()
+
+print(f"Encontrados {analise_estrutura['total_arquivos']} arquivos")
+print(f"Profundidade maxima: {analise_estrutura['profundidade_maxima']}")
+
+# Classificar projeto
+classificador = ClassificadorProjeto(analise_estrutura, analise_stack)
+tipo_projeto = classificador.classificar()
+print(f"Tipo de projeto classificado como: {tipo_projeto}")
 
 # Propor organizacao
-proposta = org.propor_estrutura()
+gerador = GeradorProposta(tipo_projeto, analise_estrutura)
+proposta = gerador.gerar()
 
-# Mostrar ao usuario
-org.apresentar_proposta(proposta)
+# Mostrar ao usuario e pedir aprovacao
+apresentador = ApresentadorProposta(proposta)
+usuario_aprovou = apresentador.apresentar_e_confirmar()
 
 # Se aprovado
 if usuario_aprovou:
-    org.reorganizar(proposta)
-    print("Projeto reorganizado!")
+    executor = ExecutorReorganizacao(projeto_path, proposta)
+    sucesso = executor.executar()
+    if sucesso:
+        print("Projeto reorganizado com sucesso!")
+    else:
+        print("Falha na reorganizacao. Rollback executado.")
+else:
+    print("Reorganizacao cancelada pelo usuario.")
 ```
 
 ---
