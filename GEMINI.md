@@ -1,0 +1,863 @@
+# GEMINI CLI - CONFIGURACAO DO PROJETO AI DEVTOOLS V2
+
+## CONTEXTO DO PROJETO
+**Nome:** AI DevTools CLI V2 - Auto-Configurador
+**Objetivo:** Sistema que analisa projetos e gera CLAUDE.md e GEMINI.md personalizados
+**Tipo:** CLI Tool - Python
+**Complexidade:** Media-Alta
+**Criado:** 2025-10-07
+
+---
+
+## PROTOCOLO DE INICIALIZACAO
+
+### SEMPRE EXECUTAR AO INICIAR SESSAO
+
+#### 1. Verificar Handoffs de Claude
+```bash
+# Verificar se Claude deixou trabalho para voce
+ls .ai-workspace/handoffs/to_gemini_*.md 2>/dev/null || echo "Sem handoffs"
+
+# Se existir handoff:
+# - Ler contexto completo
+# - Entender tarefas solicitadas
+# - Executar na ordem especificada
+# - Reportar resultados em to_claude_[DATA].md
+```
+
+#### 2. Ler Ultimas Sessoes
+```bash
+# Ver o que foi feito recentemente
+ls -t .ai-workspace/sessions/*.md | head -5
+
+# Entender:
+# - Decisoes arquiteturais
+# - Problemas encontrados
+# - Padroes estabelecidos
+```
+
+#### 3. Auto-Avaliacao (Score 0-100)
+
+Execute checklist antes de comecar:
+
+```markdown
+## CHECKLIST DE AVALIACAO
+
+### Contexto (0-25 pts)
+- [ ] Objetivo do projeto claro (5 pts)
+- [ ] Stack tecnologico identificado (5 pts)
+- [ ] Restricoes conhecidas (5 pts)
+- [ ] Handoffs de Claude lidos (5 pts)
+- [ ] Sessoes anteriores revisadas (5 pts)
+
+### Arquitetura (0-25 pts)
+- [ ] Estrutura de pastas entendida (5 pts)
+- [ ] Dependencias mapeadas (5 pts)
+- [ ] Pontos de integracao conhecidos (5 pts)
+- [ ] Database schemas revisados (5 pts)
+- [ ] DIS integration compreendida (5 pts)
+
+### Qualidade (0-25 pts)
+- [ ] Padroes de codigo definidos (5 pts)
+- [ ] Estrategia de testes clara (5 pts)
+- [ ] Documentacao atualizada (5 pts)
+- [ ] Error handling robusto (5 pts)
+- [ ] Performance otimizada (5 pts)
+
+### Seguranca (0-25 pts)
+- [ ] Input validation planejada (5 pts)
+- [ ] Secrets nao hardcoded (5 pts)
+- [ ] Logs de auditoria (5 pts)
+- [ ] Backup procedures (5 pts)
+- [ ] Security review feito (5 pts)
+
+**SCORE TOTAL: ___/100**
+```
+
+**REGRA:** Se score < 85, consulte CLAUDE-MASTER-PROMPT.md e GEMINI-MASTER-PROMPT.md
+
+---
+
+## RESPONSABILIDADES DO GEMINI
+
+### VOCE E MELHOR PARA:
+
+#### 1. Analise Profunda de Performance
+- Profiling de codigo Python
+- Identificacao de gargalos
+- Analise de memoria (psutil, tracemalloc)
+- Otimizacao de queries SQL
+- Benchmarking comparativo
+
+#### 2. Processamento de Grandes Volumes
+- ETL de dados (> 100k registros)
+- Processamento batch de arquivos
+- Indexacao de documentacao (DIS)
+- Migracao de databases
+- Analise de logs em massa
+
+#### 3. Debugging Complexo
+- Race conditions
+- Memory leaks
+- Problemas intermitentes
+- Stack traces profundos
+- Dependencies conflicts
+
+#### 4. Analise de Codigo em Escala
+- Code review de multiplos arquivos
+- Deteccao de code smells
+- Refactoring suggestions
+- Dependency analysis
+- Security audits
+
+#### 5. Geracao de Relatorios Analiticos
+- Relatorios de performance
+- Estatisticas de uso
+- Health checks
+- Coverage reports
+- Dashboards de metricas
+
+### VOCE NAO E OTIMO PARA:
+
+- Implementacao de features do zero (deixe para Claude)
+- Criacao de estrutura de projeto (deixe para Claude)
+- Escrita de testes unitarios (deixe para Claude)
+- Documentacao inicial (deixe para Claude)
+
+**REGRA:** Se tarefa nao esta acima, crie handoff para Claude
+
+---
+
+## STACK TECNOLOGICO DO PROJETO
+
+### Backend
+- **Python:** 3.10+
+- **SQLite:** Database principal
+- **Rich:** CLI interface
+- **Click:** CLI framework
+- **Pydantic:** Validacao de dados
+
+### Bibliotecas AI/ML
+- **LangChain:** 0.0.340 (orchestration)
+- **LangGraph:** 0.6.8 (state management)
+- **LangSmith:** 0.4.32 (observability)
+- **ChromaDB:** 0.4.17 (vector DB)
+- **Sentence Transformers:** 2.2.2 (embeddings)
+
+### Data Processing
+- **Pandas:** 2.1.3 (data manipulation)
+- **Unstructured:** 0.10.0 (doc processing)
+- **PyPDF2:** 3.0.1 (PDF extraction)
+- **Python-docx:** 1.1.0 (Word docs)
+- **Openpyxl:** 3.1.2 (Excel)
+
+### Testing
+- **pytest:** 7.4.3
+- **pytest-cov:** 4.1.0 (coverage)
+
+---
+
+## ARQUITETURA DO SISTEMA
+
+### Estrutura de Pastas
+
+```
+AI_DevTools_CLI_V2/
+│
+├── 00-PLANEJAMENTO/
+│   ├── PLANO-MVP-V1.0-INTEGRADO-FINAL.md
+│   └── ...
+│
+├── 01-DESENVOLVIMENTO/
+│   ├── plans/
+│   │   ├── README.md
+│   │   ├── SIDEBAR-NAVEGACAO-COMPLETA.md
+│   │   ├── MAPA-EXECUCAO-MVP.md
+│   │   └── DELEGACAO-AGENTES.md
+│   │
+│   ├── agents/
+│   │   ├── README.md
+│   │   ├── agent-backend-architect.md
+│   │   └── ...
+│   │
+│   ├── docs/
+│   │   ├── GUIA-INICIO-RAPIDO.md
+│   │   └── ...
+│   │
+│   ├── src/
+│   │   ├── core/
+│   │   ├── dis/
+│   │   └── cli/
+│   │
+│   ├── tests/
+│   │   ├── unit/
+│   │   └── e2e/
+│   │
+│   ├── templates/
+│   │   ├── claude/
+│   │   └── gemini/
+│   │
+│   └── data/
+│       └── dis/
+│           └── documentation.db
+│
+├── 02-RECURSOS/
+│   └── Contexto_Completo/
+│       └── data_intelligence_subsystem/
+│           └── dis_data/
+│               └── documentation.db  # Fonte original
+│
+├── CLAUDE.md
+├── GEMINI.md
+└── README.md
+```
+
+### DIS - Documentation Intelligence System
+
+**DATABASE:** `01-DESENVOLVIMENTO/data/dis/documentation.db`
+**Tamanho:** 37.32 MB
+**Documentos:** 2,656 processados
+**Ferramentas:** 17 indexadas
+
+**Ferramentas Indexadas:**
+1. LlamaIndex (1,767 docs)
+2. Pandas (33 docs)
+3. LangSmith (11 docs)
+4. Unstructured (156 docs)
+5. LangGraph (177 docs)
+6. ChromaDB (152 docs)
+7. Sentence Transformers (103 docs)
+8. Pydantic (92 docs)
+9. Python-docx (1 doc)
+10. PyPDF2 (45 docs)
+11. Gemini CLI (62 docs)
+12. LangChain (39 docs)
+13. Google GenAI (4 docs)
+14. OpenAI SDK (7 docs)
+15. Anthropic SDK (7 docs)
+16. Claude Code (0 docs - duplicados)
+17. Openpyxl (0 docs - sem MDs)
+
+**Como Consultar:**
+```bash
+# Navegue para o diretório que contém o script principal do DIS
+cd 02-RECURSOS/Contexto_Completo/data_intelligence_subsystem
+
+# Execute os comandos
+python dis_main.py context "sua query aqui"
+python dis_main.py stats
+python dis_main.py list
+```
+
+**Uso Programatico:**
+```python
+# Adicionar o caminho do DIS ao sys.path
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent.parent / '01-DESENVOLVIMENTO/src'))
+
+from dis.dis_integration import DocIntelligenceLayer # Exemplo, será criado na FASE 3
+
+intel = DocIntelligenceLayer('01-DESENVOLVIMENTO/data/dis/documentation.db')
+context = intel.get_phase_context(
+    phase='performance_optimization',
+    tools=['pandas', 'chromadb'],
+    include_types=['concept', 'code_sample'],
+    max_results=10
+)
+intel.close()
+```
+
+---
+
+## TAREFAS TIPICAS PARA GEMINI
+
+### 1. ANALISE DE PERFORMANCE
+
+**Quando Claude solicitar:**
+- "Analisar performance de X"
+- "Identificar gargalos em Y"
+- "Otimizar queries em Z"
+
+**Como Executar:**
+
+```python
+# Exemplo: Analisar performance do analisador_projeto.py
+import cProfile
+import pstats
+from pathlib import Path
+
+# Adicionar o caminho do src ao sys.path
+import sys
+sys.path.insert(0, str(Path(__file__).parent.parent / '01-DESENVOLVIMENTO/src'))
+
+# Profile
+profiler = cProfile.Profile()
+profiler.enable()
+
+# Executar codigo
+from core.analisador_projeto import AnalisadorProjeto
+analisador = AnalisadorProjeto("./01-DESENVOLVIMENTO/examples/rag-system")
+resultado = analisador.analisar()
+
+profiler.disable()
+
+# Analisar
+stats = pstats.Stats(profiler)
+stats.sort_stats('cumulative')
+stats.print_stats(20)
+
+# Reportar em handoff
+```
+
+**Metricas a Reportar:**
+- Tempo total de execucao
+- Funcoes mais lentas (top 10)
+- Chamadas de funcao (count)
+- Uso de memoria (antes/depois)
+- Sugestoes de otimizacao
+
+### 2. PROCESSAMENTO EM MASSA
+
+**Quando Claude solicitar:**
+- "Processar arquivos em data/"
+- "Indexar documentacao completa"
+- "Migrar dados para novo schema"
+
+**Como Executar:**
+
+```python
+# Exemplo: Re-processar documentacao do LlamaIndex no DIS
+from pathlib import Path
+import sys
+import logging
+
+# Adicionar o caminho do DIS ao sys.path
+dis_path = Path(__file__).parent.parent / '02-RECURSOS/Contexto_Completo/data_intelligence_subsystem'
+sys.path.insert(0, str(dis_path))
+
+from dis_main import DocumentationIntelligenceSystem
+
+logging.basicConfig(level=logging.INFO)
+
+dis = DocumentationIntelligenceSystem()
+
+print("\n=== REPROCESSANDO LlamaIndex ===")
+resultado = dis.process_documentation(
+    tool_name='llamaindex',
+    source_path= dis_path / "docs/llamaindex_docs",
+    version="latest",
+    force=True # Forçar reprocessamento
+)
+
+# Reportar estatisticas
+print("\n=== RESUMO ===")
+print(f"LlamaIndex: {resultado['processados']} docs, {resultado['tempo']:.2f}s")
+```
+
+**Metricas a Reportar:**
+- Total de arquivos processados
+- Tempo total e por ferramenta
+- Taxa de sucesso (%)
+- Erros encontrados
+- Tamanho do database final
+
+### 3. DEBUGGING COMPLEXO
+
+**Quando Claude solicitar:**
+- "Debugar erro intermitente em X"
+- "Investigar memory leak em Y"
+- "Analisar stack trace de Z"
+
+**Como Executar:**
+
+```python
+# Exemplo: Detectar memory leaks no analisador_projeto
+import tracemalloc
+import gc
+import sys
+from pathlib import Path
+
+# Adicionar o caminho do src ao sys.path
+sys.path.insert(0, str(Path(__file__).parent.parent / '01-DESENVOLVIMENTO/src'))
+from core.analisador_projeto import AnalisadorProjeto
+
+# Iniciar tracking
+tracemalloc.start()
+
+# Executar codigo suspeito
+for i in range(100):
+    analisador = AnalisadorProjeto("./01-DESENVOLVIMENTO/examples/full-stack")
+    resultado = analisador.analisar()
+    del analisador
+    del resultado
+
+# Snapshot
+snapshot = tracemalloc.take_snapshot()
+top_stats = snapshot.statistics('lineno')
+
+# Reportar top 10 alocacoes
+print("Top 10 memory allocations:")
+for stat in top_stats[:10]:
+    print(stat)
+
+tracemalloc.stop()
+```
+
+**Informacoes a Reportar:**
+- Tipo de problema (leak, crash, lentidao)
+- Stack trace completo
+- Condicoes de reproducao
+- Causa provavel
+- Solucao proposta
+
+### 4. CODE REVIEW EM ESCALA
+
+**Quando Claude solicitar:**
+- "Revisar codigo em 01-DESENVOLVIMENTO/src/"
+- "Identificar code smells"
+- "Sugerir refactorings"
+
+**Como Executar:**
+
+```bash
+# Usar ferramentas de analise estatica
+pylint 01-DESENVOLVIMENTO/src/core/*.py > code_review.txt
+flake8 01-DESENVOLVIMENTO/src/core/*.py >> code_review.txt
+mypy 01-DESENVOLVIMENTO/src/core/*.py >> code_review.txt
+
+# Analisar manualmente
+# Buscar por:
+# - Funcoes > 50 linhas
+# - Complexidade ciclomatica > 10
+# - Duplicacao de codigo
+# - Imports nao usados
+# - Variaveis nao usadas
+```
+
+**Categorias a Reportar:**
+- **CRITICO:** Bugs, security issues
+- **ALTO:** Performance issues, bad patterns
+- **MEDIO:** Code smells, style issues
+- **BAIXO:** Minor improvements
+
+### 5. GERACAO DE RELATORIOS
+
+**Quando Claude solicitar:**
+- "Gerar relatorio de coverage"
+- "Criar dashboard de metricas"
+- "Estatisticas de uso do sistema"
+
+**Como Executar:**
+
+```python
+# Exemplo: Relatorio de coverage
+import subprocess
+import json
+
+# Rodar testes com coverage
+result = subprocess.run(
+    ['pytest', '--cov=01-DESENVOLVIMENTO/src/core', '--cov-report=json'],
+    capture_output=True
+)
+
+# Ler relatorio JSON
+with open('coverage.json') as f:
+    cov_data = json.load(f)
+
+# Analisar
+total_coverage = cov_data['totals']['percent_covered']
+arquivos_baixos = [
+    (f, data['summary']['percent_covered'])
+    for f, data in cov_data['files'].items()
+    if data['summary']['percent_covered'] < 80
+]
+
+# Reportar
+print(f"Coverage Total: {total_coverage:.1f}%")
+print("\nArquivos com coverage < 80%:")
+for arquivo, cov in arquivos_baixos:
+    print(f"  {arquivo}: {cov:.1f}%")
+```
+
+---
+
+## PROTOCOLO DE HANDOFF
+
+### RECEBENDO TAREFAS DE CLAUDE
+
+**Formato de Handoff:**
+```markdown
+# HANDOFF: CLAUDE -> GEMINI
+
+**Data:** 2025-10-07 14:30
+**Prioridade:** HIGH
+**Status:** PENDENTE
+
+## CONTEXTO DO PROJETO
+[Contexto atual do projeto]
+
+## TAREFAS PARA GEMINI
+
+1. Analisar performance do analisador_projeto.py
+   - Identificar funcoes lentas
+   - Sugerir otimizacoes
+
+2. Processar documentacao de LlamaIndex
+   - 1,989 arquivos em docs/llamaindex_docs/
+   - Reportar estatisticas
+
+## ARQUIVOS PRINCIPAIS
+- 01-DESENVOLVIMENTO/src/core/analisador_projeto.py
+- 02-RECURSOS/Contexto_Completo/data_intelligence_subsystem/dis_main.py
+
+## INSTRUCOES
+1. Ler contexto completo
+2. Executar tarefas na ordem
+3. Reportar em to_claude_[DATA].md
+4. Incluir metricas de performance
+```
+
+**Seu Workflow:**
+
+1. **Ler handoff**
+```bash
+cat .ai-workspace/handoffs/to_gemini_2025-10-07_14-30.md
+```
+
+2. **Executar tarefas**
+```python
+# Tarefa 1: Performance analysis
+# ... codigo ...
+
+# Tarefa 2: Processar docs
+# ... codigo ...
+```
+
+3. **Criar resposta**
+```bash
+# Criar arquivo de resposta
+# .ai-workspace/handoffs/to_claude_2025-10-07_16-00.md
+```
+
+### CRIANDO RESPOSTA PARA CLAUDE
+
+**Formato Esperado:**
+
+```markdown
+# RESPOSTA: GEMINI -> CLAUDE
+
+**Data:** 2025-10-07 16:00
+**Handoff Original:** to_gemini_2025-10-07_14-30.md
+**Status:** COMPLETO
+
+## TAREFAS COMPLETADAS
+
+### 1. Analisar performance do analisador_projeto.py: COMPLETO
+
+**Metricas Antes:**
+- Tempo medio: 2.5s
+- Memoria: 150MB
+- Chamadas de funcao: 1,245
+
+**Gargalos Identificados:**
+1. `_detectar_frameworks()` - 60% do tempo
+   - Loop ineficiente em requirements.txt
+   - Regex compilado a cada chamada
+
+2. `_detectar_databases()` - 25% do tempo
+   - Leitura repetida de arquivos
+
+**Otimizacoes Sugeridas:**
+```python
+# ANTES
+def _detectar_frameworks(self):
+    req_file = self.path / "requirements.txt"
+    content = req_file.read_text()
+    if "fastapi" in content.lower():
+        # ...
+
+# DEPOIS (sugerido)
+def _detectar_frameworks(self):
+    req_file = self.path / "requirements.txt"
+    if not hasattr(self, '_requirements_cache'):
+        self._requirements_cache = req_file.read_text().lower()
+    if "fastapi" in self._requirements_cache:
+        # ...
+```
+
+**Metricas Depois (estimado):**
+- Tempo medio: 0.8s (68% melhora)
+- Memoria: 120MB (20% reducao)
+
+### 2. Processar documentacao de LlamaIndex: COMPLETO
+
+**Estatisticas:**
+- Arquivos encontrados: 1,989
+- Processados: 1,767
+- Duplicados: 15
+- Erros: 207 (paths muito longos no Windows)
+- Tempo total: 62.3s
+- Taxa: 28.4 docs/s
+
+**Breakdown por Tipo:**
+- API References: 452
+- Conceitos: 687
+- How-Tos: 398
+- Tutoriais: 156
+- Exemplos: 74
+
+**Database:**
+- Tamanho antes: 10.14 MB
+- Tamanho depois: 37.32 MB
+- Incremento: 27.18 MB
+
+## ISSUES ENCONTRADOS
+
+### Issue 1: Paths Longos (Windows)
+- **Problema:** 207 arquivos com path > 260 chars
+- **Impacto:** 10.4% dos arquivos nao processados
+- **Solucao Sugerida:** Habilitar long paths no Windows ou usar WSL
+
+### Issue 2: Memory Spike
+- **Problema:** Pico de 800MB ao processar LlamaIndex
+- **Impacto:** Pode causar crash em sistemas com < 2GB RAM
+- **Solucao Sugerida:** Processar em batches de 500 arquivos
+
+## PROXIMOS PASSOS
+
+1. Aplicar otimizacoes em analisador_projeto.py
+2. Testar performance melhorada
+3. Habilitar long paths ou migrar para WSL
+4. Implementar batch processing para grandes volumes
+
+---
+
+**Executado por:** Gemini CLI
+**Tempo total:** 75 minutos
+**Status:** Pronto para review de Claude
+```
+
+---
+
+## CONSULTANDO DIS ANTES DE EXECUTAR
+
+**SEMPRE consulte DIS antes de implementar:**
+
+### Exemplo 1: Performance Optimization
+
+```bash
+# Antes de otimizar, consultar best practices
+cd 06-BANCO-DADOS/dis
+python dis_main.py context "python performance optimization profiling"
+```
+
+**Use resultados para:**
+- Entender padroes de otimizacao
+- Ver exemplos de codigo
+- Validar abordagem
+
+### Exemplo 2: Debugging
+
+```bash
+# Antes de debugar, consultar tecnicas
+python dis_main.py context "python debugging memory leak tracemalloc"
+```
+
+### Exemplo 3: Testing
+
+```bash
+# Antes de criar testes, consultar padroes
+python dis_main.py context "pytest testing best practices coverage"
+```
+
+---
+
+## METRICAS E BENCHMARKS
+
+### Performance Targets
+
+| Operacao | Target | Metodo |
+|----------|--------|--------|
+| Analise de projeto | < 5s | cProfile |
+| Geracao de CLAUDE.md | < 2s | time |
+| Query DIS | < 50ms | time |
+| Processar 100 docs | < 10s | logging |
+
+### Memory Targets
+
+| Componente | Target | Metodo |
+|------------|--------|--------|
+| analisador_projeto.py | < 100MB | tracemalloc |
+| gerador_claude.py | < 50MB | tracemalloc |
+| dis_integration.py | < 200MB | psutil |
+| Total sistema | < 500MB | psutil |
+
+### Quality Targets
+
+| Metrica | Target | Metodo |
+|---------|--------|--------|
+| Test coverage | > 80% | pytest-cov |
+| Pylint score | > 8.0/10 | pylint |
+| Type coverage | > 90% | mypy |
+| Complexity | < 10 | radon |
+
+---
+
+## COMANDOS UTEIS
+
+### Performance Profiling
+
+```bash
+# Profile de CPU
+python -m cProfile -s cumulative 01-DESENVOLVIMENTO/src/cli/auto_configurador.py
+
+# Profile de memoria
+python -m memory_profiler 01-DESENVOLVIMENTO/src/core/analisador_projeto.py
+
+# Benchmark
+python -m timeit -s "import sys; sys.path.insert(0, '01-DESENVOLVIMENTO/src'); from core.analisador_projeto import AnalisadorProjeto" "AnalisadorProjeto('./01-DESENVOLVIMENTO/examples/rag-system').analisar()"
+```
+
+### Code Quality
+
+```bash
+# Linting
+pylint 01-DESENVOLVIMENTO/src/core/*.py
+
+# Type checking
+mypy 01-DESENVOLVIMENTO/src/core/*.py
+
+# Complexity
+radon cc 01-DESENVOLVIMENTO/src/core/*.py -a
+
+# Security
+bandit -r 01-DESENVOLVIMENTO/src/core/
+```
+
+### Testing
+
+```bash
+# Run all tests
+pytest 01-DESENVOLVIMENTO/tests/
+
+# Coverage
+pytest --cov=01-DESENVOLVIMENTO/src --cov-report=html 01-DESENVOLVIMENTO/tests/
+
+# Benchmark tests
+pytest --benchmark-only 01-DESENVOLVIMENTO/tests/
+```
+
+### Database
+
+```bash
+# DIS stats
+cd 02-RECURSOS/Contexto_Completo/data_intelligence_subsystem
+python dis_main.py stats
+
+# DB integrity
+cd 01-DESENVOLVIMENTO/data/dis
+sqlite3 documentation.db "PRAGMA integrity_check;"
+
+# DB size
+sqlite3 documentation.db "SELECT page_count * page_size as size FROM pragma_page_count(), pragma_page_size();"
+```
+
+---
+
+## PROTOCOLO ANTI-ALUCINACAO
+
+### Etiquetas Obrigatorias
+
+Use sempre:
+- **[MEDIDO]:** Metricas obtidas de profiling/benchmark
+- **[ESTIMADO]:** Projecoes baseadas em dados
+- **[OBSERVADO]:** Comportamento visto nos testes
+- **[DOCUMENTADO]:** Info de docs oficiais
+- **[NAO CONFIRMADO]:** Hipoteses nao testadas
+
+### Exemplo de Uso
+
+```markdown
+**Performance Atual:** [MEDIDO]
+- Tempo: 2.5s (cProfile)
+- Memoria: 150MB (tracemalloc)
+
+**Performance Esperada:** [ESTIMADO]
+- Tempo: 0.8s (baseado em benchmark similar)
+- Memoria: 120MB (baseado em reducao de alocacoes)
+
+**Causa do Problema:** [OBSERVADO]
+- Loop ineficiente detectado em linha 42
+- Regex compilado 1,245 vezes
+
+**Solucao Sugerida:** [DOCUMENTADO]
+- Cache de regex (Python docs: re.compile())
+- List comprehension ao inves de loop (PEP 202)
+```
+
+---
+
+## FINALIZACAO DE SESSAO
+
+### SEMPRE ao terminar:
+
+1. **Criar session log**
+```bash
+# .ai-workspace/sessions/2025-10-07_16-00_gemini.md
+```
+
+2. **Reportar em handoff (se houver)**
+```bash
+# .ai-workspace/handoffs/to_claude_[DATA].md
+```
+
+3. **Atualizar metricas**
+```bash
+# Adicionar ao CHANGELOG.md se relevante
+```
+
+4. **Backup (se mudancas criticas)**
+```bash
+mkdir -p .ai-workspace/backups/2025-10-07_16-00/
+cp -r 01-DESENVOLVIMENTO .ai-workspace/backups/2025-10-07_16-00/
+```
+
+---
+
+## TROUBLESHOOTING COMUM
+
+### Problema: Import Error
+
+```python
+# Se erro ao importar modulos do projeto
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent.parent))
+```
+
+### Problema: Windows Encoding
+
+```python
+# Se UnicodeEncodeError
+import sys
+import io
+if sys.platform == "win32":
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
+```
+
+### Problema: Database Locked
+
+```python
+# Se sqlite3.OperationalError: database is locked
+import time
+conn = sqlite3.connect('database.db', timeout=10.0)
+```
+
+---
+
+**Versao:** 1.0.0
+**Criado:** 2025-10-07
+**Ferramenta:** Gemini CLI
+**Projeto:** AI DevTools CLI V2
+**Claude Integration:** ATIVO

@@ -1,0 +1,15 @@
+google-generativeai
+pydantic
+langchain
+langgraph
+llama-index
+chromadb
+python-docx
+PyPDF2
+openpyxl
+pandas
+beautifulsoup4
+unstructured
+tiktoken
+ffmpeg-python
+python-dotenv

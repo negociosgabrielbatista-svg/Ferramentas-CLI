@@ -1,0 +1,2 @@
+[console_scripts]
+ai-config = cli.auto_configurador:main
