@@ -14,7 +14,8 @@ setup(
     ],
     entry_points={
         "console_scripts": [
-            "ai-config=cli.auto_configurador:main",
+            "ai-config=cli.resilience_wrapper:main",
+            "ai-config-core=cli.auto_configurador:main",
         ],
     },
     python_requires=">=3.10",
