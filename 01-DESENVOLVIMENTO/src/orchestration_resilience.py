@@ -92,8 +92,8 @@ def call_gemini_api_with_resilience(prompt: str, task_context: Optional[Dict[str
             if isinstance(e, requests.exceptions.HTTPError) and e.response.status_code in RETRY_HTTP_STATUSES:
                 is_retryable_http_error = True
             
-            if isinstance(e, requests.exceptions.ConnectionError) or isinstance(e, requests.exceptions.Timeout):
-                is_retryable_http_error = True # Network issues are generally retryable
+            if isinstance(e, requests.exceptions.ConnectionError) or isinstance(e, requests.exceptions.Timeout) or isinstance(e, requests.exceptions.RequestException):
+                is_retryable_http_error = True # Network issues and general request exceptions are generally retryable
 
             if is_retryable_http_error or isinstance(e, ValueError): # Also retry on custom validation errors
                 logger.warning(f"Gemini API call failed on attempt {attempt} (Retryable): {e}")
