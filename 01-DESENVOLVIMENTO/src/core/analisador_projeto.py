@@ -102,57 +102,6 @@ class AnalisadorProjeto:
         self.stack_detectado["linguagens"] = sorted(list(linguagens))
 
     def _detectar_frameworks(self):
-        """Detecta frameworks em arquivos de dependencia"""
-        frameworks = set()
-        
-        # Python
-        req_file = self.path / "requirements.txt"
-        if req_file.exists():
-            content = req_file.read_text().lower()
-            for fw_key, fw_name in FRAMEWORKS_CONHECIDOS["python"].items():
-                if fw_key in content:
-                    frameworks.add(fw_name)
-
-        # JavaScript
-        package_file = self.path / "package.json"
-        if package_file.exists():
-            try:
-                with open(package_file, "r") as f:
-                    data = json.load(f)
-                    dependencies = {**data.get("dependencies", {}), **data.get("devDependencies", {})}
-                    for dep in dependencies:
-                        for fw_key, fw_name in FRAMEWORKS_CONHECIDOS["javascript"].items():
-                            if fw_key in dep:
-                                frameworks.add(fw_name)
-            except (json.JSONDecodeError, IOError):
-                pass # Ignora erros de parsing ou leitura
-
-        self.stack_detectado["frameworks"] = sorted(list(frameworks))
-
-    def analisar(self) -> Dict:
-        """[VERIFICADO] Executa analise completa"""
-        self._detectar_linguagens()
-        self._detectar_frameworks()
-        self._detectar_databases()
-        self._classificar_tipo()
-        self._avaliar_complexidade()
-        return self.stack_detectado
-
-    # 5. METODOS PRIVADOS
-    def _detectar_linguagens(self):
-        """[VERIFICADO] Detecta linguagens por extensao"""
-        linguagens = set()
-        count = 0
-        for arquivo in self.path.rglob("*"):
-            if count > 1000:
-                break
-            if arquivo.is_file():
-                if arquivo.suffix in EXTENSOES_LINGUAGENS:
-                    linguagens.add(EXTENSOES_LINGUAGENS[arquivo.suffix])
-            count += 1
-        self.stack_detectado["linguagens"] = sorted(list(linguagens))
-
-    def _detectar_frameworks(self):
         """Detecta frameworks em arquivos de dependencia e imports de codigo."""
         frameworks = set()
         
