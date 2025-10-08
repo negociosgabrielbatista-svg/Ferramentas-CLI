@@ -69,18 +69,19 @@ Automatizar configuração de Claude Code e Gemini CLI para projetos de desenvol
 
 ### 🚧 O que ESTÁ EM DESENVOLVIMENTO:
 
-#### MVP - 7 Fases (0 de 80 horas completas):
+#### MVP - 7 Fases (44 de 80 horas completas):
 - [x] **FASE 0**: Setup (4h) - Instalar deps, copiar DIS
-- [ ] **FASE 1**: Analisador de Projeto (12h) - analisador_projeto.py
-- [ ] **FASE 1.5**: Organizador de Projetos (12h) - 6 módulos ⭐ NOVO
-- [ ] **FASE 2**: Geradores de Config (16h) - gerador_claude.py, gerador_gemini.py
+- [x] **FASE 0.5**: Resiliência (4h) - Padronização do wrapper de resiliência
+- [x] **FASE 1**: Analisador de Projeto (12h) - analisador_projeto.py
+- [x] **FASE 1.5**: Organizador de Projetos (12h) - 6 módulos ⭐ NOVO
+- [x] **FASE 2**: Geradores de Config (16h) - gerador_claude.py, gerador_gemini.py
 - [ ] **FASE 3**: DIS Integration (8h) - dis_integration.py
 - [ ] **FASE 4**: CLI Interface (12h) - auto_configurador.py completo
 - [ ] **FASE 5**: Documentação (8h) - README, guias
 - [ ] **FASE 6**: Testes e Validação (8h) - Suite E2E, benchmarks
 
-**Progresso Total**: 0% (0/80 horas)
-**Próxima Tarefa**: Executar FASE 0 (Setup)
+**Progresso Total**: 55% (44/80 horas)
+**Próxima Tarefa**: Executar FASE 3: DIS Integration
 
 ---
 
@@ -453,18 +454,18 @@ AI_DevTools_CLI_V2/
 ## 🎯 PRÓXIMOS PASSOS IMEDIATOS
 
 ### Agora (Próxima Sessão):
-1. Executar **FASE 0: Setup**
+1. Executar **FASE 3: DIS Integration**
    - Seguir checklist em [MAPA-EXECUCAO-MVP.md](01-DESENVOLVIMENTO/plans/MAPA-EXECUCAO-MVP.md)
-   - **Agente: DevOps Engineer**
-   - Tempo: 4 horas
-   - Entregáveis: requirements.txt, setup.py, DIS copiado
+   - **Agente: Database Administrator**
+   - Tempo: 8 horas
+   - Entregáveis: `src/dis/dis_integration.py`
 
-2. Após FASE 0, executar **FASE 1: Analisador**
-   - Seguir protocolo de **[agent-backend-developer.md](01-DESENVOLVIMENTO/agents/agent-backend-developer.md)** sob supervisão do **Tech Lead**
-   - Criar analisador_projeto.py
+2. Após FASE 3, executar **FASE 4: CLI Interface**
+   - Seguir protocolo de **[agent-frontend-developer.md](01-DESENVOLVIMENTO/agents/agent-frontend-developer.md)** sob supervisão do **Tech Lead**
+   - Criar `auto_configurador.py` completo
    - Tempo: 12 horas
 
-3. Continuar com **FASE 1.5, 2, 3, 4, 5, 6**
+3. Continuar com **FASE 5, 6**
    - Sempre consultar MAPA e DELEGACAO
    - Seguir protocolos dos agentes
    - Validar critérios
