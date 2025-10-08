@@ -1,76 +1,91 @@
-"""
-[MODULO]: Analisador de Estrutura de Projetos
-[OBJETIVO]: Escaneia a estrutura de pastas e arquivos de um projeto, identificando padrões e possíveis problemas.
-[INPUT]: Path do projeto
-[OUTPUT]: Dict com a estrutura analisada (ex: profundidade, contagem de arquivos por tipo, etc.)
-"""
+# src/core/analisador_estrutura.py
 
 from pathlib import Path
 from typing import Dict, List
+from collections import defaultdict
 
 class AnalisadorEstrutura:
-    """Analisa a estrutura de pastas e arquivos de um projeto."""
+    """Analisa estrutura atual do projeto do usuÃ¡rio"""
 
     def __init__(self, projeto_path: str):
         self.path = Path(projeto_path).resolve()
-        if not self.path.exists():
-            raise FileNotFoundError(f"Projeto não encontrado: {projeto_path}")
-        if not self.path.is_dir():
-            raise NotADirectoryError(f"O caminho fornecido não é um diretório: {projeto_path}")
-
-    def analisar(self) -> Dict:
-        """Executa a análise da estrutura do projeto."""
-        estrutura_analisada = {
+        self.analise = {
             "total_arquivos": 0,
             "total_diretorios": 0,
             "profundidade_maxima": 0,
-            "arquivos_por_extensao": {},
-            "diretorios_vazios": [],
-            "arquivos_na_raiz": [],
+            "tipos_arquivo": {},
+            "diretorios_principais": [],
+            "problemas": []
         }
-        
-        self._contar_arquivos_e_diretorios(estrutura_analisada)
-        self._calcular_profundidade_maxima(estrutura_analisada)
-        self._identificar_arquivos_na_raiz(estrutura_analisada)
-        self._identificar_diretorios_vazios(estrutura_analisada)
 
-        return estrutura_analisada
+    def executar_analise(self) -> Dict:
+        """[VERIFICADO] Executa anÃ¡lise completa"""
+        self._contar_arquivos_e_diretorios()
+        self._calcular_profundidade()
+        self._detectar_tipos_arquivo()
+        self._identificar_diretorios_principais()
+        self._detectar_problemas_estruturais()
+        return self.analise
 
-    def _contar_arquivos_e_diretorios(self, estrutura: Dict):
-        """Conta o total de arquivos e diretórios e agrupa por extensão."""
+    def _contar_arquivos_e_diretorios(self):
+        total_arquivos = 0
+        total_diretorios = 0
         for item in self.path.rglob('*'):
             if item.is_file():
-                estrutura["total_arquivos"] += 1
-                ext = item.suffix.lower()
-                estrutura["arquivos_por_extensao"][ext] = estrutura["arquivos_por_extensao"].get(ext, 0) + 1
+                total_arquivos += 1
             elif item.is_dir():
-                estrutura["total_diretorios"] += 1
+                total_diretorios += 1
+        self.analise["total_arquivos"] = total_arquivos
+        self.analise["total_diretorios"] = total_diretorios
 
-    def _calcular_profundidade_maxima(self, estrutura: Dict):
-        """Calcula a profundidade máxima da estrutura de diretórios."""
+    def _calcular_profundidade(self):
         max_depth = 0
         for item in self.path.rglob('*'):
             if item.is_dir():
-                try:
-                    # Calcula a profundidade relativa ao diretório base
-                    relative_path = item.relative_to(self.path)
-                    depth = len(relative_path.parts)
-                    if depth > max_depth:
-                        max_depth = depth
-                except ValueError: # item não está dentro de self.path
-                    pass
-        estrutura["profundidade_maxima"] = max_depth
+                depth = len(item.relative_to(self.path).parts)
+                if depth > max_depth:
+                    max_depth = depth
+        self.analise["profundidade_maxima"] = max_depth
 
-    def _identificar_arquivos_na_raiz(self, estrutura: Dict):
-        """Identifica arquivos diretamente na raiz do projeto."""
-        for item in self.path.iterdir():
-            if item.is_file():
-                estrutura["arquivos_na_raiz"].append(item.name)
-        estrutura["arquivos_na_raiz"].sort()
-
-    def _identificar_diretorios_vazios(self, estrutura: Dict):
-        """Identifica diretórios vazios no projeto."""
+    def _detectar_tipos_arquivo(self):
+        tipos = defaultdict(int)
         for item in self.path.rglob('*'):
-            if item.is_dir() and not any(item.iterdir()):
-                estrutura["diretorios_vazios"].append(str(item.relative_to(self.path)))
-        estrutura["diretorios_vazios"].sort()
+            if item.is_file():
+                tipos[item.suffix] += 1
+        self.analise["tipos_arquivo"] = dict(tipos)
+
+    def _identificar_diretorios_principais(self):
+        dirs = [d.name for d in self.path.iterdir() if d.is_dir() and not d.name.startswith('.')]
+        self.analise["diretorios_principais"] = dirs
+
+
+    def _detectar_problemas_estruturais(self):
+        """Detecta problemas comuns de organizaÃ§Ã£o"""
+        problemas = []
+
+        # Problema 1: Profundidade excessiva (> 5)
+        if self.analise["profundidade_maxima"] > 5:
+            problemas.append({
+                "tipo": "PROFUNDIDADE_EXCESSIVA",
+                "gravidade": "ALTA",
+                "descricao": f'{self.analise['profundidade_maxima']} nÃ­veis (ideal: d 3)'
+            })
+
+        # Problema 2: Muitos arquivos na raiz (> 10)
+        arquivos_raiz = len([f for f in self.path.iterdir() if f.is_file()])
+        if arquivos_raiz > 10:
+            problemas.append({
+                "tipo": "RAIZ_DESORGANIZADA",
+                "gravidade": "MEDIA",
+                "descricao": f'{arquivos_raiz} arquivos na raiz (ideal: d 5)'
+            })
+
+        # Problema 3: Sem README
+        if not (self.path / "README.md").exists():
+            problemas.append({
+                "tipo": "SEM_README",
+                "gravidade": "MEDIA",
+                "descricao": "README.md nÃ£o encontrado"
+            })
+
+        self.analise["problemas"] = problemas

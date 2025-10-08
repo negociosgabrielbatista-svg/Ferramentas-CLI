@@ -1,95 +1,73 @@
-"""
-[MODULO]: Gerador de Proposta de Organização de Projeto
-[OBJETIVO]: Gera uma proposta detalhada de reorganização de projeto com base na análise da estrutura e no tipo de projeto, utilizando templates pré-definidos.
-[INPUT]: Resultados do AnalisadorProjeto, AnalisadorEstrutura e ClassificadorProjeto.
-[OUTPUT]: Proposta de reorganização (texto formatado) e um plano de ações.
-"""
+# src/core/gerador_proposta.py
 
-from typing import Dict, Any, List
-from pathlib import Path
-from .templates_estrutura import ESTRUTURAS_TEMPLATES
+from typing import Dict, List
+from core.templates_estrutura import ESTRUTURAS_TEMPLATES
 
 class GeradorProposta:
-    """Gera uma proposta de organização de projeto."""
+    """Gera uma proposta de reorganizaÃ§Ã£o de estrutura de projeto."""
 
-    def __init__(self, analise_stack: Dict, analise_estrutura: Dict, classificacao_projeto: Dict):
-        self.stack = analise_stack
-        self.estrutura = analise_estrutura
-        self.classificacao = classificacao_projeto
-
-    def gerar_proposta(self) -> Dict:
-        """Gera a proposta de reorganização do projeto."""
-        proposta = {
-            "titulo": f"Proposta de Organização para Projeto {self.stack.get('tipo_projeto', 'Geral')}",
-            "resumo": "",
-            "template_sugerido": "",
-            "acoes_sugeridas": [],
-            "justificativa": "",
-            "riscos": [],
+    def __init__(self, tipo_projeto: str, analise_estrutura: Dict):
+        self.tipo_projeto = tipo_projeto if tipo_projeto in ESTRUTURAS_TEMPLATES else "HYBRID"
+        self.analise_estrutura = analise_estrutura
+        self.proposta = {
+            "tipo_template": self.tipo_projeto,
+            "estrutura_sugerida": {},
+            "movimentacoes": [],
+            "justificativa": []
         }
 
-        template_key = self._sugerir_template()
-        if template_key:
-            proposta["template_sugerido"] = template_key
-            proposta["resumo"] = f"Com base na análise, sugerimos a aplicação do template '{template_key}' para otimizar a estrutura do seu projeto."
-            proposta["acoes_sugeridas"] = self._gerar_acoes(template_key)
-            proposta["justificativa"] = self._gerar_justificativa(template_key)
-        else:
-            proposta["resumo"] = "Não foi possível sugerir um template específico. A organização manual é recomendada."
-            proposta["justificativa"] = "Nenhum template correspondeu ao perfil do projeto."
+    def gerar(self) -> Dict:
+        """Executa a geraÃ§Ã£o completa da proposta."""
+        self._usar_template()
+        self._mapear_arquivos()
+        self._gerar_justificativa()
+        return self.proposta
 
-        proposta["riscos"] = self._avaliar_riscos()
+    def _usar_template(self):
+        """Carrega a estrutura base do template selecionado."""
+        template = ESTRUTURAS_TEMPLATES[self.tipo_projeto]
+        self.proposta["estrutura_sugerida"] = template["estrutura"]
+        self.proposta["arquivos_raiz_sugeridos"] = template["arquivos_raiz"]
 
-        return proposta
-
-    def _sugerir_template(self) -> str:
-        """Sugere um template com base na classificação do projeto."""
-        tipo = self.classificacao["tipo"]
-        if "RAG" in tipo:
-            return "rag_system"
-        elif "Full-Stack" in tipo:
-            return "full_stack_js_py"
-        elif "Data Science" in tipo or "Data Pipeline" in tipo:
-            return "data_pipeline"
-        else:
-            return "default_python" # Fallback
-
-    def _gerar_acoes(self, template_key: str) -> List[str]:
-        """Gera uma lista de ações com base no template sugerido."""
-        acoes = []
-        template = ESTRUTURAS_TEMPLATES.get(template_key, {})
+    def _mapear_arquivos(self):
+        """Mapeia arquivos existentes para a nova estrutura (lÃ³gica simplificada)."""
+        # Esta Ã© uma implementaÃ§Ã£o conceitual. Uma versÃ£o real precisaria
+        # de uma lÃ³gica muito mais sofisticada para mapear cada arquivo.
+        movimentacoes = []
         
-        # Ações para criar pastas
-        for folder in template.get("folders", []):
-            acoes.append(f"Criar pasta: {folder}/")
+        # Exemplo de regra: mover todos os arquivos .py para a pasta src/
+        if ".py" in self.analise_estrutura.get("tipos_arquivo", {}):
+            movimentacoes.append({
+                "de": "./*.py",
+                "para": "src/",
+                "descricao": "Mover arquivos de cÃ³digo Python para o diretÃ³rio 'src'."
+            })
+
+        # Exemplo de regra: mover todos os arquivos .md (exceto README) para docs/
+        if ".md" in self.analise_estrutura.get("tipos_arquivo", {}):
+             movimentacoes.append({
+                "de": "./*.md (exceto README.md)",
+                "para": "docs/",
+                "descricao": "Centralizar documentaÃ§Ã£o na pasta 'docs'."
+            })
+
+        self.proposta["movimentacoes"] = movimentacoes
+
+    def _gerar_justificativa(self):
+        """Gera textos que explicam os benefÃ­cios da reorganizaÃ§Ã£o."""
+        justificativas = []
+        template_desc = ESTRUTURAS_TEMPLATES[self.tipo_projeto]["descricao"]
+        justificativas.append(f"A estrutura sugerida Ã© baseada no template '{self.tipo_projeto}', ideal para {template_desc}.")
         
-        # Ações para criar arquivos (placeholders)
-        for file in template.get("files", []):
-            acoes.append(f"Criar arquivo placeholder: {file}")
+        for problema in self.analise_estrutura.get("problemas", []):
+            if problema["tipo"] == "RAIZ_DESORGANIZADA":
+                justificativas.append("A reorganizaÃ§Ã£o irÃ¡ limpar o diretÃ³rio raiz, movendo arquivos para pastas especÃ­ficas, o que facilita a localizaÃ§Ã£o de arquivos importantes.")
+            elif problema["tipo"] == "PROFUNDIDADE_EXCESSIVA":
+                justificativas.append("A nova estrutura irÃ¡ reduzir a profundidade das pastas, tornando a navegaÃ§Ã£o pelo projeto mais rÃ¡pida e intuitiva.")
+            elif problema["tipo"] == "SEM_README":
+                justificativas.append("Um arquivo README.md serÃ¡ criado para servir como ponto de entrada e documentaÃ§Ã£o principal do projeto.")
 
-        # Ações de movimentação (simplificado para o MVP)
-        # Aqui a lógica seria mais complexa, comparando a estrutura atual com o template
-        # e sugerindo movimentações de arquivos existentes.
-        if self.estrutura["arquivos_na_raiz"]:
-            acoes.append("Mover arquivos da raiz para pastas apropriadas (ex: src/, docs/).")
-        if self.estrutura["diretorios_vazios"]:
-            acoes.append("Remover diretórios vazios.")
+        if not self.analise_estrutura.get("problemas"):
+            justificativas.append("Mesmo em projetos jÃ¡ organizados, a padronizaÃ§Ã£o da estrutura melhora a manutenibilidade e facilita a colaboraÃ§Ã£o.")
 
-        return acoes
-
-    def _gerar_justificativa(self, template_key: str) -> str:
-        """Gera a justificativa para o template sugerido."""
-        justificativa = f"O template '{template_key}' é ideal para projetos do tipo '{self.classificacao["tipo"]}' porque {ESTRUTURAS_TEMPLATES.get(template_key, {}).get("description", "")}."
-        justificativa += " Ele promove a modularidade, facilita a manutenção e melhora a colaboração da equipe."
-        return justificativa
-
-    def _avaliar_riscos(self) -> List[str]:
-        """Avalia riscos potenciais da reorganização."""
-        riscos = []
-        if self.estrutura["total_arquivos"] > 100:
-            riscos.append("Projeto grande: A reorganização pode ser demorada e complexa. Recomenda-se backup completo.")
-        if self.estrutura["profundidade_maxima"] > 5:
-            riscos.append("Estrutura profunda: Pode haver dependências ocultas. Revisão manual é crucial.")
-        if "Geral" in self.classificacao["tipo"]:
-            riscos.append("Classificação geral: O template pode não se encaixar perfeitamente. Revisão manual da proposta é essencial.")
-        return riscos
+        self.proposta["justificativa"] = justificativas
