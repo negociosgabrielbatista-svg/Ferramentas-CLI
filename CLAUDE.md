@@ -99,6 +99,12 @@ ls .ai-workspace/handoffs/to_claude_*.md 2>/dev/null || echo "Sem handoffs"
 # - Continuar de onde Gemini parou
 ```
 
+#### 1.1. Garantir Comandos CLI (NOVO - 1 min)
+```bash
+# Garante que os entry points (ai-config, ai-config-core) estao instalados
+pip install -e .
+```
+
 #### 2. Ler Sistema de Navegação (5 min)
 ```bash
 # Hub central
@@ -433,6 +439,7 @@ AI_DevTools_CLI_V2/
 - ❌ Modificar estrutura sem atualizar SIDEBAR
 
 ### SEMPRE:
+- ✅ Usar o comando `ai-config` para executar a aplicação, garantindo a camada de resiliência.
 - ✅ Consultar sistema de navegação (plans/)
 - ✅ Usar tags [VERIFICADO], [SUPOSIÇÃO], [REQUER CONFIRMAÇÃO]
 - ✅ Seguir protocolo do agente apropriado

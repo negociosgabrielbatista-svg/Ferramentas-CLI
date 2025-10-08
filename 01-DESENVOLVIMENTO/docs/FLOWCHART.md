@@ -11,7 +11,7 @@
 flowchart TD
     Start([Usuario inicia ferramenta]) --> InstallCheck{Dependencias<br/>instaladas?}
 
-    InstallCheck -->|Nao| Install[Executar:<br/>pip install -r requirements.txt]
+    InstallCheck -->|Nao| Install[Executar:<br/>pip install -e .]
     Install --> InstallCheck
 
     InstallCheck -->|Sim| RunCLI[Executar:<br/>ai-config ./meu-projeto]

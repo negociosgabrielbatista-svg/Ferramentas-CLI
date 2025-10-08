@@ -25,6 +25,12 @@ ls .ai-workspace/handoffs/to_gemini_*.md 2>/dev/null || echo "Sem handoffs"
 # - Reportar resultados em to_claude_[DATA].md
 ```
 
+#### 1.1. Garantir Comandos CLI (NOVO)
+```bash
+# Garante que os entry points (ai-config, ai-config-core) estao instalados
+pip install -e .
+```
+
 #### 2. Ler Ultimas Sessoes
 ```bash
 # Ver o que foi feito recentemente
@@ -773,6 +779,20 @@ sqlite3 documentation.db "PRAGMA integrity_check;"
 # DB size
 sqlite3 documentation.db "SELECT page_count * page_size as size FROM pragma_page_count(), pragma_page_size();"
 ```
+
+---
+
+## PROTOCOLO DE EXECUÇÃO
+
+### Comando Padrão
+
+**SEMPRE** utilize o comando `ai-config` para executar a aplicação. Este comando ativa o wrapper de resiliência, que lida automaticamente com falhas de API e executa novas tentativas (`retries`).
+
+- **Use:** `ai-config [ARGUMENTOS]`
+- **NÃO USE:** `ai-config-core [ARGUMENTOS]` (a menos que para debugging específico sem resiliência)
+
+**Justificativa:** Garante a estabilidade e a execução bem-sucedida de tarefas que dependem de APIs externas, minimizando interrupções por falhas temporárias.
+
 
 ---
 

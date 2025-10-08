@@ -15,8 +15,8 @@
 ## PASSO 1: SETUP (2 minutos)
 
 ```bash
-# 1.1 Navegar para o projeto
-cd "C:\Users\gabri\Desktop\Otimização Ferramentas CLI\AI_DevTools_CLI_V2\01-DESENVOLVIMENTO"
+# 1.1 Navegar para a raiz do projeto AI_DevTools_CLI_V2
+cd "C:\Users\gabri\Desktop\AI_DevTools_CLI_V2"
 
 # 1.2 Criar ambiente virtual
 python -m venv venv
@@ -27,8 +27,9 @@ venv\Scripts\activate
 # Mac/Linux:
 source venv/bin/activate
 
-# 1.4 Instalar dependencias
-pip install -r requirements.txt
+# 1.4 Instalar o pacote em modo editável
+# Isso instalará todas as dependências e os comandos do CLI.
+pip install -e .
 ```
 
 ---
@@ -36,8 +37,8 @@ pip install -r requirements.txt
 ## PASSO 2: USAR (2 minutos)
 
 ```bash
-# 2.1 Executar no seu projeto
-python -m cli.auto_configurador ./seu-projeto
+# 2.1 Executar no seu projeto usando o comando com resiliência
+ai-config ./seu-projeto
 
 # 2.2 Responder perguntas
 # - Nome do projeto: [seu nome]

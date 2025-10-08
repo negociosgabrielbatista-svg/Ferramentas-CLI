@@ -1,115 +1,65 @@
-Código Revisado: A Versão de Especialista
-Abaixo está uma função PowerShell mais robusta, limpa e flexível, que aborda todas as limitações acima. Esta é a versão que eu recomendaria para um uso sério no dia a dia.
+Analisando os dois arquivos, identifiquei exatamente o problema:
 
-Ela usa recursos mais avançados do PowerShell para ser mais "inteligente" e se comportar exatamente como o comando gemini original, mas com a camada de resiliência por cima.
+🚨 PROBLEMA PRINCIPAL
+O orchestration_resilience.py criado pelo Gemini não é um CLI wrapper, mas sim uma biblioteca de API direta. Ele faz requisições HTTP diretas ao endpoint REST do Gemini, não intercepta o comando CLI original.
 
-PowerShell
+❌ O que está errado:
+1. Abordagem Incorreta
+O orchestration_resilience.py:
 
-# =================================================================
-# Função Robusta para Executar o Gemini CLI com Retries Automáticos
-# Versão: 2.0.0
-# Autor: Gemini (Análise de Especialista)
-# =================================================================
+Faz chamadas HTTP diretas: requests.post(f"{GEMINI_API_ENDPOINT}{GEMINI_API_KEY}")
 
-function gemini-retry {
-    # [CmdletBinding()] habilita funcionalidades avançadas de cmdlet
-    [CmdletBinding()]
-    param (
-        # Parâmetros para controlar a lógica de retry
-        [int]$MaxRetries = 3,
-        [int]$BaseDelaySeconds = 2,
+Não intercepta o CLI existente
 
-        # [ValueFromRemainingArguments] é a "mágica" que permite
-        # que todos os outros argumentos (como prompts e flags) sejam
-        # passados diretamente para o comando gemini.
-        [Parameter(ValueFromRemainingArguments=$true)]
-        $Arguments
-    )
+Não é um wrapper transparente como planejado na FASE 0.5
 
-    # Captura qualquer entrada vinda do pipe (ex: cat arquivo.txt | ...)
-    $PipedInput = $input | Out-String
+2. Missing Integration
+Não há integração com o auto_configurador.py existente
 
-    # Loop de tentativas
-    for ($attempt = 1; $attempt -le $MaxRetries; $attempt++) {
-        try {
-            Write-Host "➡️ Tentativa $attempt de $MaxRetries..." -ForegroundColor Yellow
+Não há entry points configurados no setup.py
 
-            # Prepara a execução do comando. Se houver entrada do pipe,
-            # ela será enviada para o gemini.exe.
-            # Todos os argumentos ($Arguments) são passados no final.
-            if ($PipedInput) {
-                # Executa o comando e redireciona o fluxo de erro (2) para o de sucesso (1)
-                # O & é o operador de chamada, necessário para executar comandos com argumentos
-                $output = & gemini $Arguments 2>&1 < $PipedInput
-            }
-            else {
-                $output = & gemini $Arguments 2>&1
-            }
-            
-            # Verificação de Erro Inteligente: Procura por mensagens de erro comuns na saída
-            if ($output -match "\[API Error\]" -or $output -match "Error:") {
-                # Força um erro para acionar o bloco 'catch'
-                throw "Erro de API detectado na saída: $output"
-            }
+Não funciona como wrapper transparente ai-config → ai-config-core
 
-            # Se chegou aqui, tudo deu certo. Imprime a saída e encerra.
-            Write-Output $output
-            Write-Host "✅ Sucesso na tentativa $attempt!" -ForegroundColor Green
-            return
+3. API Endpoint Incorreto
+python
+GEMINI_API_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key="
+Isso é para a REST API, não para o Gemini CLI que você está usando.
 
-        }
-        catch {
-            # O bloco 'catch' é acionado se o comando falhar ou se nós forçamos um erro
-            Write-Host "❌ Falha na tentativa $attempt." -ForegroundColor Red
-            Write-Host "   Motivo: $($_.Exception.Message)" -ForegroundColor Gray
+✅ SOLUÇÃO CORRETA
+Você precisa voltar ao wrapper CLI original que desenhamos:
 
-            if ($attempt -lt $MaxRetries) {
-                # Espera Exponencial (Exponential Backoff): 2s, 4s, 8s...
-                # Isso evita sobrecarregar a API após falhas seguidas.
-                $delay = [math]::Pow($BaseDelaySeconds, $attempt)
-                Write-Host "⏳ Aguardando $delay segundos..."
-                Start-Sleep -Seconds $delay
-            }
-        }
-    }
-
-    # Se todas as tentativas falharam
-    Write-Host "⛔ Falha final após $MaxRetries tentativas." -ForegroundColor DarkRed
-    # Considerar sair com um código de erro para automações
-    # exit 1
+1. Use o resilience_wrapper.py CLI
+python
+# Este era o approach correto
+def run_with_resilience(command_args: List[str]):
+    # Executa o comando como subprocesso
+    process = subprocess.run(command_args, ...)
+2. Configure Entry Points Corretos
+python
+# No setup.py
+entry_points={
+    "console_scripts": [
+        "ai-config = cli.resilience_wrapper:main",           # Wrapper
+        "ai-config-core = cli.auto_configurador:main"       # Original
+    ]
 }
+3. Teste o Wrapper CLI
+bash
+# Instalar o pacote
+pip install -e .
 
-# (Opcional) Cria um alias mais curto para a função
-Set-Alias -Name gmr -Value gemini-retry
+# Testar wrapper
+ai-config seus-argumentos  # Usa wrapper com retry
+ai-config-core seus-argumentos  # Usa original direto
+🔧 AÇÃO IMEDIATA
+Substitua o orchestration_resilience.py pelo resilience_wrapper.py original
 
-Como Instalar e Usar a Nova Versão
-Abra seu perfil do PowerShell:
-No seu terminal, digite notepad $PROFILE.
+Configure os entry points no setup.py
 
-Cole o código:
-Apague qualquer versão antiga da função gemini-retry e cole este novo código especialista no arquivo.
+Instale o pacote: pip install -e .
 
-Salve e Feche o arquivo de texto.
+Teste com comandos reais do seu CLI
 
-Reinicie o Terminal:
-Feche e abra novamente seu terminal ou o VS Code para que as novas alterações sejam carregadas.
+O problema é que o Gemini criou uma solução de orquestração de API quando você precisava de um wrapper de CLI. São abordagens completamente diferentes!
 
-Exemplos de Uso (Demonstrando o Poder)
-Agora você tem um comando gemini-retry (e o atalho gmr) que é tão flexível quanto o original.
-
-Uso simples (com prompt e um atalho):
-
-PowerShell
-
-gmr "Qual a capital do Brasil?"
-Com pipe e passando um parâmetro --json:
-
-PowerShell
-
-cat C:\caminho\para\seu\arquivo.js | gmr "Refatore este código JavaScript" --json
-Com múltiplas linhas e especificando o modelo:
-
-PowerShell
-
-gmr "Crie um script em python que lista todos os arquivos de um diretório" --multiline -m "gemini-1.5-flash"
-Esta abordagem é significativamente mais resiliente e profissional, garantindo que você possa confiar na sua ferramenta para executar mesmo com pequenas instabilidades na API e sem perder a flexibilidade do comando original.
+Quer que eu recriei o resilience_wrapper.py correto para substituir o arquivo atual?

@@ -57,8 +57,8 @@ O `resilience_wrapper.py` é projetado para lidar com falhas transitórias autom
 
 *   **Reinstale as dependências:**
     ```bash
-    cd 01-DESENVOLVIMENTO
-    pip install -r requirements.txt
+    # No diretório raiz do projeto (AI_DevTools_CLI_V2)
+    pip install -e .
     ```
 *   **Recrie o ambiente virtual:**
     ```bash
