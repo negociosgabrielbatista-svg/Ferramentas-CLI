@@ -4,7 +4,8 @@ import time
 import sys
 import re
 
-# Adiciona o diretório 'src' ao path para garantir que a importação funcione
+# Adiciona o diretório raiz do projeto ao sys.path para garantir que a importação funcione
+# Isso permite que módulos como 'cli.auto_configurador' sejam encontrados.
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 

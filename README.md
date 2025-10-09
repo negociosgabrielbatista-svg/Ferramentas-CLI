@@ -1,7 +1,7 @@
 # AI DevTools CLI V2 - Auto-Configurador
 
 **Versao:** 1.0.0 MVP
-**Status:** Em Desenvolvimento
+**Status:** FASE 4 Concluída
 **Objetivo:** Automatizar configuracao de Claude Code e Gemini CLI
 
 ---
@@ -61,6 +61,7 @@ AI_DevTools_CLI_V2/
 - ✅ CLI interface com Rich
 - ✅ DIS integration basica
 - ✅ 4 templates (RAG, Full-Stack, Data Pipeline, Geral)
+- ✅ FASE 4: CLI Interface (Concluída)
 
 ### V1.5 - Enhanced (2 semanas)
 - Sistema de memoria persistente
@@ -104,20 +105,15 @@ AI_DevTools_CLI_V2/
 
 ```bash
 # 1. Clonar repositorio
-cd "C:\Users\gabri\Desktop\Otimização Ferramentas CLI\AI_DevTools_CLI_V2"
+cd "C:\Users\gabri\Desktop\AI_DevTools_CLI_V2"
 
-# 2. Criar ambiente virtual
-python -m venv venv
-venv\Scripts\activate  # Windows
+# 2. Instalar o CLI (modo editável)
+pip install -e .
 
-# 3. Instalar dependencias
-cd 01-DESENVOLVIMENTO
-pip install -r requirements.txt
+# 3. Usar
+ai-config ./seu-projeto --yes
 
-# 4. Usar
-python -m cli.auto_configurador ./seu-projeto
-
-# 5. Resultado
+# 4. Resultado
 # CLAUDE.md e GEMINI.md gerados em ./seu-projeto/
 ```
 
@@ -159,7 +155,7 @@ python -m cli.auto_configurador ./seu-projeto
 - [ ] FASE 1.5: Organizador de Projetos (12h) ⭐ **NOVO**
 - [ ] FASE 2: Geradores (16h)
 - [ ] FASE 3: DIS Integration (8h)
-- [ ] FASE 4: CLI Interface (12h)
+- [x] FASE 4: CLI Interface (12h)
 - [ ] FASE 5: Documentacao (8h)
 - [ ] FASE 6: Testes (8h)
 
@@ -269,6 +265,7 @@ MIT License - Veja LICENSE para detalhes
 
 - **2025-10-07**: Planejamento completo (15,000+ linhas)
 - **2025-10-07**: Estrutura e agentes criados
+- **2025-10-09**: FASE 4: CLI Interface (Concluída)
 - **2025-10-XX**: MVP V1.0 (3 semanas)
 - **2025-11-XX**: V1.5 Enhanced (2 semanas)
 - **2025-12-XX**: V2.0 Professional (1 mes)
@@ -276,5 +273,5 @@ MIT License - Veja LICENSE para detalhes
 ---
 
 **Versao:** 1.0.0
-**Ultima atualizacao:** 2025-10-07
-**Proximo marco:** FASE 0 do MVP (Setup - 4 horas)
+**Ultima atualizacao:** 2025-10-09
+**Proximo marco:** FASE 5 do MVP (Documentação - 8 horas)

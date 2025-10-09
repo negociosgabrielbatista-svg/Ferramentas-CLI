@@ -4,7 +4,9 @@ from rich.panel import Panel
 from pathlib import Path
 import sys
 
-# Adicionar o caminho do src ao sys.path para garantir que os módulos sejam encontrados
+# Adicionar o caminho do diretório raiz do projeto ao sys.path
+# Isso garante que os módulos em 'core' e 'cli' possam ser importados corretamente
+# quando o script é executado de diferentes locais ou como um pacote.
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 # Imports dos nossos módulos core

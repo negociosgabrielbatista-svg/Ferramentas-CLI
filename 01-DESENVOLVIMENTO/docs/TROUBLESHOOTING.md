@@ -21,6 +21,22 @@ Este documento fornece orientações para diagnosticar e resolver problemas comu
 
 O `resilience_wrapper.py` é projetado para lidar com falhas transitórias automaticamente. Ele re-executa operações que falham devido a problemas de rede ou sobrecarga temporária, usando um algoritmo de backoff exponencial. Isso significa que ele espera um tempo maior entre as tentativas, reduzindo a chance de sobrecarregar o serviço e aumentando a probabilidade de sucesso.
 
+## 2. Problemas de Interação
+
+### Erro: EOFError: EOF when reading a line
+
+**Sintoma:** O CLI trava ou encerra inesperadamente após exibir uma pergunta de confirmação (ex: "Deseja aplicar esta reorganização?").
+
+**Causa Provável:** O CLI está sendo executado em um ambiente não-interativo (como um script automatizado ou CI/CD) e espera uma entrada do usuário que não é fornecida.
+
+**Solução:**
+
+*   **Use a flag `--yes`:** Execute o comando CLI com a flag `--yes` para pular todas as perguntas de confirmação e aplicar as mudanças automaticamente.
+    ```bash
+    ai-config ./seu-projeto --yes
+    ```
+
+
 ## 2. Problemas de Desempenho
 
 ### Sintoma: O CLI está lento ou consome muitos recursos.
@@ -45,29 +61,40 @@ O `resilience_wrapper.py` é projetado para lidar com falhas transitórias autom
 *   **Verifique os logs:** O CLI gera logs que podem conter informações detalhadas sobre o processo de análise e geração. Consulte-os para identificar a causa raiz.
 *   **Atualize os templates:** Verifique se os templates usados para gerar os arquivos `CLAUDE.md` e `GEMINI.md` estão atualizados.
 
-## 4. Problemas de Instalação
+## 5. Problemas de Instalação
 
 ### Erro: Dependências ausentes ou ambiente virtual corrompido.
 
-**Sintoma:** O CLI não inicia ou retorna erros de `ModuleNotFoundError`.
+**Sintoma:** O CLI não inicia ou retorna erros de importação.
 
 **Causa Provável:** Instalação incompleta das dependências, ambiente virtual não ativado ou corrompido.
 
 **Solução:**
 
-*   **Reinstale as dependências:**
+*   **Reinstale o CLI em modo editável:**
     ```bash
     # No diretório raiz do projeto (AI_DevTools_CLI_V2)
     pip install -e .
     ```
-*   **Recrie o ambiente virtual:**
+*   **Recrie o ambiente virtual (se necessário):**
     ```bash
     # No diretório raiz do projeto
     rm -rf venv # ou rmdir /s /q venv no Windows
     python -m venv venv
     venv\Scripts\activate # Windows
-    # Em seguida, reinstale as dependências
+    # Em seguida, reinstale o CLI em modo editável
     ```
+
+### Erro: UnicodeEncodeError (Windows)
+
+**Sintoma:** O CLI exibe caracteres estranhos ou falha com um erro `UnicodeEncodeError` no terminal Windows.
+
+**Causa Provável:** O terminal Windows legado não suporta a exibição de certos caracteres Unicode (como emojis ou símbolos gráficos) que o CLI tenta usar para melhorar a experiência do usuário.
+
+**Solução:**
+
+*   **Este erro foi corrigido internamente no código.** O CLI agora utiliza caracteres compatíveis com terminais legados.
+*   Se o problema persistir, certifique-se de que está usando Python 3.10+ e que seu terminal está configurado para UTF-8 (ex: `chcp 65001` no CMD ou usar o PowerShell/Windows Terminal).
 
 ## 5. Como Obter Ajuda
 

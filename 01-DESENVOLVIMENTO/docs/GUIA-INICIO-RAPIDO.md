@@ -16,19 +16,17 @@
 
 ```bash
 # 1.1 Navegar para a raiz do projeto AI_DevTools_CLI_V2
-cd "C:\Users\gabri\Desktop\AI_DevTools_CLI_V2"
+# (Você já deve estar aqui se clonou o repositório)
 
-# 1.2 Criar ambiente virtual
+# 1.2 Criar e ativar ambiente virtual (opcional, mas recomendado)
 python -m venv venv
-
-# 1.3 Ativar ambiente
 # Windows:
 venv\Scripts\activate
 # Mac/Linux:
 source venv/bin/activate
 
-# 1.4 Instalar o pacote em modo editável
-# Isso instalará todas as dependências e os comandos do CLI.
+# 1.3 Instalar o CLI em modo editável
+# Isso instalará todas as dependências e os comandos 'ai-config'.
 pip install -e .
 ```
 
@@ -37,15 +35,15 @@ pip install -e .
 ## PASSO 2: USAR (2 minutos)
 
 ```bash
-# 2.1 Executar no seu projeto usando o comando com resiliência
+# 2.1 Executar no seu projeto usando o comando principal
+# O sistema irá analisar seu projeto e propor uma reorganização.
+# Você será perguntado se deseja aplicar as mudanças.
 ai-config ./seu-projeto
 
-# 2.2 Responder perguntas
-# - Nome do projeto: [seu nome]
-# - Objetivo: [descrever em 1-2 frases]
-# - (perguntas especificas por tipo)
+# Para execução não-interativa (automatizada), use a flag --yes:
+# ai-config ./seu-projeto --yes
 
-# 2.3 Aguardar geracao (< 15 segundos)
+# 2.2 Aguardar geração (< 15 segundos)
 ```
 
 ---
@@ -79,22 +77,24 @@ Seu projeto agora tem configs personalizadas.
 
 ## TROUBLESHOOTING
 
-### Erro: ModuleNotFoundError
+### Erro: EOFError: EOF when reading a line
 ```bash
-# Solucao: Instalar dependencias
-pip install -r requirements.txt
+# Solucao: Este erro ocorre em ambientes não-interativos (como scripts ou CI/CD)
+# quando o sistema espera uma confirmação do usuário.
+# Use a flag --yes para pular a confirmação:
+ai-config ./seu-projeto --yes
 ```
 
 ### Erro: Projeto nao encontrado
 ```bash
 # Solucao: Verificar path
-python -m cli.auto_configurador ./path/correto/projeto
+ai-config ./path/correto/projeto
 ```
 
 ### Erro: UnicodeEncodeError (Windows)
 ```bash
-# Solucao: Encoding ja esta tratado no codigo
-# Se persistir, use WSL ou Python 3.10+
+# Solucao: Este erro foi corrigido internamente no código.
+# Se persistir, verifique se está usando Python 3.10+ e um terminal compatível com UTF-8.
 ```
 
 ---

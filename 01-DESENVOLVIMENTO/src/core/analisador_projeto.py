@@ -45,7 +45,11 @@ class AnalisadorProjeto:
             return ""
 
     def _get_all_relevant_files(self) -> List[Path]:
-        """Busca todos os arquivos do projeto, ignorando diretórios excluídos."""
+        """
+        Busca recursivamente todos os arquivos dentro do diretório do projeto,
+        ignorando os diretórios especificados em EXCLUDED_DIRS.
+        Isso otimiza a análise, evitando processar pastas de dependências ou de build.
+        """
         all_files = []
         for item in self.path.iterdir():
             if item.name in EXCLUDED_DIRS:
@@ -66,9 +70,11 @@ class AnalisadorProjeto:
         databases = set()
 
         for file in all_files:
+            # 1. Detecção por extensão de arquivo
             if file.suffix in EXTENSOES_LINGUAGENS:
                 linguagens.add(EXTENSOES_LINGUAGENS[file.suffix])
 
+            # Detecção específica para arquivos de banco de dados SQLite
             if file.suffix in [".db", ".sqlite", ".sqlite3"]:
                 databases.add("SQLite")
 
@@ -76,12 +82,14 @@ class AnalisadorProjeto:
             if not content:
                 continue
 
+            # 2. Detecção por arquivos de dependência (Python: requirements.txt, pyproject.toml)
             if file.name in ['requirements.txt', 'pyproject.toml']:
                 for keyword, fw in FRAMEWORK_KEYWORDS.items():
                     if keyword in content: frameworks.add(fw)
                 for keyword, db in DATABASE_KEYWORDS.items():
                     if keyword in content: databases.add(db)
             
+            # 3. Detecção por arquivos de dependência (Node.js: package.json)
             if file.name == 'package.json':
                 try:
                     pkg_data = json.loads(content)
@@ -92,6 +100,7 @@ class AnalisadorProjeto:
                 except json.JSONDecodeError:
                     pass
 
+            # 4. Detecção por importações em arquivos Python
             if file.suffix == '.py':
                 if 'import fastapi' in content: frameworks.add("FastAPI")
                 if 'import django' in content: frameworks.add("Django")
@@ -100,6 +109,7 @@ class AnalisadorProjeto:
                 if 'import pandas' in content: frameworks.add("Pandas")
                 if 'import sqlite3' in content: databases.add("SQLite")
 
+            # 5. Detecção por palavras-chave em arquivos .env
             if '.env' in file.name:
                 if 'postgresql' in content: databases.add("PostgreSQL")
 
@@ -115,6 +125,10 @@ class AnalisadorProjeto:
         }
 
     def _classificar_tipo(self, frameworks: Set[str], databases: Set[str]) -> str:
+        """
+        Classifica o tipo de projeto com base nos frameworks e bancos de dados detectados.
+        Prioriza sistemas RAG, Full-Stack, Data Pipeline e, por fim, Geral.
+        """
         if "LangChain" in frameworks or "ChromaDB" in databases:
             return "RAG System"
         py_backend = any(fw in frameworks for fw in ["FastAPI", "Django", "Flask"])
@@ -126,6 +140,10 @@ class AnalisadorProjeto:
         return "Geral"
 
     def _avaliar_complexidade(self, linguagens: Set, frameworks: Set, databases: Set, tipo_projeto: str) -> str:
+        """
+        Avalia a complexidade do projeto com base na quantidade de linguagens,
+        frameworks, bancos de dados e o tipo de projeto.
+        """
         score = len(linguagens) + len(frameworks) * 2 + len(databases) * 2
         if tipo_projeto == "Full-Stack":
             score += 3
