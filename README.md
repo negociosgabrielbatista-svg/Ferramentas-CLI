@@ -1,7 +1,7 @@
 # AI DevTools CLI V2 - Auto-Configurador
 
-**Versao:** 1.0.0 MVP
-**Status:** FASE 4 Concluída
+**Versao:** 1.0.5
+**Status:** FASE 6 (Testes e Validação) - Em Andamento
 **Objetivo:** Automatizar configuracao de Claude Code e Gemini CLI
 
 ---
@@ -34,7 +34,7 @@ AI_DevTools_CLI_V2/
 ├── 01-DESENVOLVIMENTO/                 # Codigo do MVP
 │   ├── src/                            # Codigo-fonte Python
 │   │   ├── core/                       # Modulos principais
-│   │   ├── dis/                        # DIS integration
+│   │   ├── doc_intelligence/           # DIS integration (renomeado de 'dis/')
 │   │   └── cli/                        # Interface CLI
 │   ├── templates/                      # Templates Claude/Gemini
 │   ├── tests/                          # Testes
@@ -150,13 +150,13 @@ ai-config ./seu-projeto --yes
 - [x] Analise de viabilidade (90% recursos prontos)
 
 ### Em Andamento 🚧
-- [ ] FASE 0: Setup (4h)
-- [ ] FASE 1: Analisador (12h)
-- [ ] FASE 1.5: Organizador de Projetos (12h) ⭐ **NOVO**
-- [ ] FASE 2: Geradores (16h)
-- [ ] FASE 3: DIS Integration (8h)
+- [x] FASE 0: Setup (4h)
+- [x] FASE 1: Analisador (12h)
+- [x] FASE 1.5: Organizador de Projetos (12h)
+- [x] FASE 2: Geradores (16h)
+- [x] FASE 3: DIS Integration (8h)
 - [x] FASE 4: CLI Interface (12h)
-- [ ] FASE 5: Documentacao (8h)
+- [x] FASE 5: Documentacao (8h)
 - [ ] FASE 6: Testes (8h)
 
 **Total MVP:** 80 horas (~12 dias)
@@ -266,6 +266,8 @@ MIT License - Veja LICENSE para detalhes
 - **2025-10-07**: Planejamento completo (15,000+ linhas)
 - **2025-10-07**: Estrutura e agentes criados
 - **2025-10-09**: FASE 4: CLI Interface (Concluída)
+- **2025-10-09**: FASE 5: Documentação (Concluída)
+- **2025-10-XX**: FASE 6: Testes e Validação (Em Andamento)
 - **2025-10-XX**: MVP V1.0 (3 semanas)
 - **2025-11-XX**: V1.5 Enhanced (2 semanas)
 - **2025-12-XX**: V2.0 Professional (1 mes)
@@ -274,4 +276,4 @@ MIT License - Veja LICENSE para detalhes
 
 **Versao:** 1.0.0
 **Ultima atualizacao:** 2025-10-09
-**Proximo marco:** FASE 5 do MVP (Documentação - 8 horas)
+**Proximo marco:** FASE 6 do MVP (Testes e Validação - 8 horas)

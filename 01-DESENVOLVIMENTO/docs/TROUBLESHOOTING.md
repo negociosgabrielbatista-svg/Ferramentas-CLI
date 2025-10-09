@@ -37,7 +37,7 @@ O `resilience_wrapper.py` é projetado para lidar com falhas transitórias autom
     ```
 
 
-## 2. Problemas de Desempenho
+## 3. Problemas de Desempenho
 
 ### Sintoma: O CLI está lento ou consome muitos recursos.
 
@@ -49,7 +49,7 @@ O `resilience_wrapper.py` é projetado para lidar com falhas transitórias autom
 *   **Verifique o uso de recursos:** Utilize ferramentas como o gerenciador de tarefas (Windows) ou `top`/`htop` (Linux/macOS) para monitorar o uso de CPU e memória.
 *   **Consulte o `GEMINI.md`:** A seção de `METRICAS E BENCHMARKS` no `GEMINI.md` pode fornecer insights sobre o desempenho esperado e como diagnosticar gargalos.
 
-## 3. Erros de Configuração
+## 4. Erros de Configuração
 
 ### Sintoma: O `CLAUDE.md` ou `GEMINI.md` gerado não está correto.
 
@@ -96,7 +96,7 @@ O `resilience_wrapper.py` é projetado para lidar com falhas transitórias autom
 *   **Este erro foi corrigido internamente no código.** O CLI agora utiliza caracteres compatíveis com terminais legados.
 *   Se o problema persistir, certifique-se de que está usando Python 3.10+ e que seu terminal está configurado para UTF-8 (ex: `chcp 65001` no CMD ou usar o PowerShell/Windows Terminal).
 
-## 5. Como Obter Ajuda
+## 6. Como Obter Ajuda
 
 Se você não conseguir resolver o problema com este guia, por favor, colete as seguintes informações e procure suporte:
 

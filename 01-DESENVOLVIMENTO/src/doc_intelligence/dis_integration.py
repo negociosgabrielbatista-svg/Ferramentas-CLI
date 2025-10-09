@@ -1,4 +1,4 @@
-# src/dis/dis_integration.py
+# src/doc_intelligence/dis_integration.py
 
 import sqlite3
 from pathlib import Path

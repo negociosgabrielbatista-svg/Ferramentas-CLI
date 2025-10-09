@@ -193,13 +193,13 @@ AI_DevTools_CLI_V2/
 │   │   ├── GUIA-INICIO-RAPIDO.md
 │   │   └── ...
 │   │
-│   ├── src/
-│   │   ├── core/
-│   │   ├── dis/
-│   │   └── cli/
-│   │       ├── __init__.py
-│   │       ├── auto_configurador.py
-│   │       └── resilience_wrapper.py  # NOVO: Wrapper de resiliência
+├── src/
+│   ├── core/
+│   ├── doc_intelligence/ # Renomeado de 'dis/'
+│   └── cli/
+│       ├── __init__.py
+│       ├── auto_configurador.py
+│       └── resilience_wrapper.py  # Wrapper de resiliência
 │   │
 │   ├── tests/
 │   │   ├── unit/
@@ -721,7 +721,6 @@ python dis_main.py context "pytest testing best practices coverage"
 | Query DIS | < 50ms | time |
 | Processar 100 docs | < 10s | logging |
 | **Resilience Wrapper** | **99% retry success** | **Testes E2E** |
-| **Resilience Wrapper** | **99% retry success** | **Testes E2E** |
 
 ### Memory Targets
 
@@ -970,6 +969,21 @@ conn = sqlite3.connect('database.db', timeout=10.0)
 **Testes e Cobertura:**
 - ✅ Todos os testes unitários (42/42) estão passando.
 - ✅ Smoke test completo e bem-sucedido no diretório `01-DESENVOLVIMENTO`.
+
+### v1.0.5 - 2025-10-09 - FASE 5: Documentação
+
+**Adicionado por Gemini:**
+- ✅ Atualização de `README.md` (raiz) para refletir a conclusão da FASE 4 e o novo fluxo de instalação/uso.
+- ✅ Atualização de `01-DESENVOLVIMENTO/docs/GUIA-INICIO-RAPIDO.md` com o novo fluxo de instalação e uso, incluindo a flag `--yes` e troubleshooting para `EOFError`.
+- ✅ Atualização de `01-DESENVOLVIMENTO/docs/ARQUITETURA.md` para detalhar o orquestrador da CLI (`auto_configurador.py`), o `resilience_wrapper.py` e a renomeação de `src/dis` para `src/doc_intelligence`.
+- ✅ Atualização de `01-DESENVOLVIMENTO/docs/TROUBLESHOOTING.md` expandido para incluir soluções para `EOFError` e `UnicodeEncodeError`, e atualizado para o novo método de instalação.
+- ✅ Criação de `01-DESENVOLVIMENTO/docs/USO-AVANCADO.md` para funcionalidades avançadas.
+- ✅ Revisão e adição de comentários em `src/cli/auto_configurador.py`, `src/core/analisador_projeto.py` e `src/cli/resilience_wrapper.py`.
+- ✅ Criação de `01-DESENVOLVIMENTO/docs/REVISAO-CLAUDE-FASE5.md` para guiar a revisão de Claude.
+
+**Impacto:**
+- ✅ Documentação abrangente e atualizada, garantindo clareza e facilidade de uso para usuários e agentes.
+
 
 **Impacto:**
 - ✅ A FASE 4 está funcionalmente completa, robusta e performática.

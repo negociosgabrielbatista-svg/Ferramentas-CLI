@@ -99,5 +99,5 @@ ai-config ./path/correto/projeto
 
 ---
 
-**Versao:** 1.0.0
+**Versao:** 1.0.5
 **Tempo estimado:** 5 minutos

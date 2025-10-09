@@ -6,7 +6,7 @@ from pathlib import Path
 
 import sys
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).parent.parent.parent / "src" / "dis"))
+sys.path.insert(0, str(Path(__file__).parent.parent.parent / "src" / "doc_intelligence"))
 
 from dis_integration import DocIntelligenceLayer
 
@@ -56,8 +56,9 @@ def mock_dis_db(tmp_path):
         (?, 'LangChain Advanced', 'concept', 'Topico avancado de LangChain', 11)
     """, (langchain_id, langchain_id, chromadb_id, chromadb_id, pandas_id, langchain_id))
     conn.commit()
-    conn.close()
-    return db_path
+    # conn.close() # This line was removed from the original, but it should be in a yield/finally
+    yield db_path # Yield the db_path
+    conn.close() # Close the connection after tests are done
 
 def test_init_valid_path(mock_dis_db):
     """Testa a inicializaÃ§Ã£o com um caminho de DB vÃ¡lido."""
