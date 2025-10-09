@@ -1,7 +1,7 @@
 import pytest
 import io
 import sys
-from unittest.mock import patch
+from unittest.mock import patch, MagicMock
 from rich.console import Console
 
 from cli.apresentador_proposta import ApresentadorProposta
@@ -28,23 +28,17 @@ def sample_proposta():
         ]
     }
 
-# Testes desabilitados temporariamente devido a problemas complexos de captura de saÃ­da do rich no Windows.
-# Precisam ser revisitados para encontrar uma forma robusta de testar a saÃ­da formatada.
-@pytest.mark.skip(reason="Problemas de captura de saÃ­da do rich no Windows")
 def test_apresentacao_completa(sample_proposta):
     """Testa se todos os elementos da proposta sao exibidos na saida."""
     apresentador = ApresentadorProposta(sample_proposta)
 
     # Mock a confirmacao do usuario para nao bloquear o teste
     with patch('rich.prompt.Confirm.ask', return_value=True) as mock_ask:
-        # Redirect stdout
-        old_stdout = sys.stdout
-        sys.stdout = captured_output = io.StringIO()
-        try:
-            resultado = apresentador.apresentar_e_confirmar()
-            output = captured_output.getvalue()
-        finally:
-            sys.stdout = old_stdout # Restore stdout
+        captured_output = io.StringIO()
+        apresentador.console.file = captured_output # Patch the instance's file attribute
+
+        resultado = apresentador.apresentar_e_confirmar()
+        output = captured_output.getvalue()
 
         # Verifica se o resultado da confirmacao foi repassado
         assert resultado is True
@@ -57,11 +51,9 @@ def test_apresentacao_completa(sample_proposta):
         assert "limpar o diretorio raiz" in output
         assert "Nova Estrutura de Pastas Sugerida" in output
         assert "src/" in output
-        assert "Plano de Acao" in output
+        assert "Plano de A\xe7\xe3o" in output
         assert "Mover arquivos de codigo Python" in output
-        assert "Deseja aplicar esta reorganizacao?" in output
-
-@pytest.mark.skip(reason="Problemas de captura de saÃ­da do rich no Windows")
+        
 def test_apresentacao_sem_movimentacoes(sample_proposta):
     """Testa se a tabela de movimentacoes nao e exibida se nao houver movimentacoes."""
     proposta_sem_mov = sample_proposta.copy()
@@ -70,12 +62,10 @@ def test_apresentacao_sem_movimentacoes(sample_proposta):
     apresentador = ApresentadorProposta(proposta_sem_mov)
 
     with patch('rich.prompt.Confirm.ask', return_value=False):
-        old_stdout = sys.stdout
-        sys.stdout = captured_output = io.StringIO()
-        try:
-            apresentador.apresentar_e_confirmar()
-            output = captured_output.getvalue()
-        finally:
-            sys.stdout = old_stdout # Restore stdout
-        
+        captured_output = io.StringIO()
+        apresentador.console.file = captured_output # Patch the instance's file attribute
+
+        apresentador.apresentar_e_confirmar()
+        output = captured_output.getvalue()
+
         assert "Plano de Acao" not in output

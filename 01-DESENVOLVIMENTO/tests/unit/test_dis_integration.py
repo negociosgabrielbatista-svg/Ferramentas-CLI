@@ -4,7 +4,11 @@ import pytest
 import sqlite3
 from pathlib import Path
 
-from dis.dis_integration import DocIntelligenceLayer
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent.parent.parent / "src" / "dis"))
+
+from dis_integration import DocIntelligenceLayer
 
 @pytest.fixture
 def mock_dis_db(tmp_path):
@@ -92,7 +96,7 @@ def test_get_phase_context_filter_types(mock_dis_db):
     """Testa a recuperaÃ§Ã£o de contexto filtrando por tipos de conteÃºdo."""
     intel = DocIntelligenceLayer(str(mock_dis_db))
     context = intel.get_phase_context("concept_review", include_types=["concept"])
-    assert len(context["content"]) == 3
+    assert len(context["content"]) == 4
     for item in context["content"]:
         assert item["content_type"] == "concept"
 

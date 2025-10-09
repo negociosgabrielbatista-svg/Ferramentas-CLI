@@ -93,7 +93,19 @@ class DocIntelligenceLayer:
         cursor.execute("SELECT COUNT(*) FROM documentation_content")
         total_documents = cursor.fetchone()[0]
 
-        cursor.execute("SELECT tool_name, COUNT(*) FROM documentation_content GROUP BY tool_name ORDER BY COUNT(*) DESC")
+        cursor.execute("""
+            SELECT
+                ds.tool_name,
+                COUNT(dc.id)
+            FROM
+                documentation_content dc
+            JOIN
+                documentation_sources ds ON dc.source_id = ds.id
+            GROUP BY
+                ds.tool_name
+            ORDER BY
+                COUNT(dc.id) DESC
+        """)
         docs_per_tool = {row[0]: row[1] for row in cursor.fetchall()}
 
         return {

@@ -1,5 +1,21 @@
+# Node
 node_modules
+
+# Aider
 .aider*
+
+# Environment
 .env
-.env
-.env
+
+# Python
+__pycache__/
+*.pyc
+*.prof
+venv/
+01-DESENVOLVIMENTO/venv/
+
+# AI DevTools specific
+.ai-workspace/
+_backup_*/
+organizacao_log_*.txt
+mock_project/

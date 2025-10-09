@@ -1,0 +1,11 @@
+# Python
+__pycache__/
+*.pyc
+*.prof
+venv/
+
+# AI DevTools specific
+.ai-workspace/
+_backup_*/
+organizacao_log_*.txt
+mock_project/

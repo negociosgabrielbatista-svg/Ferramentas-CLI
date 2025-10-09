@@ -10,7 +10,7 @@ class GeradorClaude:
         self.path = Path(projeto_path)
         self.analise_projeto = analise_projeto
         self.tipo_projeto = tipo_projeto
-        self.template_dir = Path(__file__).parent.parent / "templates" / "claude"
+        self.template_dir = Path(__file__).parent.parent.parent / "templates" / "claude"
 
     def gerar(self) -> str:
         """Gera o conteÃºdo final do CLAUDE.md."""

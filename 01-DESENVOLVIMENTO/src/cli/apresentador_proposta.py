@@ -7,6 +7,7 @@ from rich.tree import Tree
 from rich.table import Table
 from rich.prompt import Confirm
 
+
 class ApresentadorProposta:
     """Apresenta a proposta de reorganização ao usuário usando a biblioteca Rich."""
 
@@ -25,12 +26,15 @@ class ApresentadorProposta:
     def _mostrar_header(self):
         """Exibe o cabeçalho da proposta."""
         self.console.print()
-        self.console.print(Panel(
-            f"[bold green]Uma nova estrutura de pastas foi sugerida para o seu projeto.[/bold green]\n\nBaseado no template: [bold]{self.proposta.get('tipo_template', 'Desconhecido')}[/bold]",
-            title="[bold cyan]AI DevTools - Organizador de Projeto[/bold cyan]",
-            expand=False,
-            border_style="cyan"
-        ))
+        self.console.print(
+            Panel(
+                f"[bold green]Uma nova estrutura de pastas foi sugerida para o seu projeto.[/bold green]\n\n"
+                f"Baseado no template: [bold]{self.proposta.get('tipo_template', 'Desconhecido')}[/bold]",
+                title="[bold cyan]AI DevTools - Organizador de Projeto[/bold cyan]",
+                expand=False,
+                border_style="cyan"
+            )
+        )
         self.console.print()
 
     def _mostrar_justificativa(self):
@@ -38,9 +42,15 @@ class ApresentadorProposta:
         panel_content = ""
         for just in self.proposta.get("justificativa", []):
             panel_content += f"- {just}\n"
-        
         if panel_content:
-            self.console.print(Panel(panel_content, title="[bold]Por que organizar?[/bold]", expand=False, border_style="green"))
+            self.console.print(
+                Panel(
+                    panel_content,
+                    title="[bold]Por que organizar?[/bold]",
+                    expand=False,
+                    border_style="green"
+                )
+            )
             self.console.print()
 
     def _mostrar_estrutura_sugerida(self):
@@ -49,7 +59,7 @@ class ApresentadorProposta:
         estrutura = self.proposta.get("estrutura_sugerida", {})
         for folder, desc in estrutura.items():
             tree.add(f"[blue]{folder}[/blue] - [i]{desc}[/i]")
-        
+
         self.console.print(tree)
         self.console.print()
 
@@ -65,7 +75,6 @@ class ApresentadorProposta:
 
         for mov in self.proposta.get("movimentacoes", []):
             table.add_row(mov.get("de", "N/A"), mov.get("para", "N/A"), mov.get("descricao", "N/A"))
-        
         self.console.print(table)
         self.console.print()
 

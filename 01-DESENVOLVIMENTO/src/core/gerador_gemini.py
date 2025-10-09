@@ -10,7 +10,7 @@ class GeradorGemini:
         self.path = Path(projeto_path)
         self.analise_projeto = analise_projeto
         self.tipo_projeto = tipo_projeto
-        self.template_dir = Path(__file__).parent.parent / "templates" / "gemini"
+        self.template_dir = Path(__file__).parent.parent.parent / "templates" / "gemini"
 
     def gerar(self) -> str:
         """Gera o conteÃºdo final do GEMINI.md."""
