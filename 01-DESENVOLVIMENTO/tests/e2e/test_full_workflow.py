@@ -18,6 +18,7 @@ from cli.auto_configurador import main
 from tests.e2e.fixtures.project_factory import (
     create_fake_rag_project,
     create_fake_fullstack_project,
+    create_fake_data_pipeline_project,
     cleanup_fake_project
 )
 
@@ -69,8 +70,9 @@ class TestFullWorkflow:
         assert len(claude_content) > 50, f"CLAUDE.md muito curto: {len(claude_content)} chars"
         assert "Python" in claude_content, "CLAUDE.md não menciona Python"
         # Template pode usar "RAG" ou ter detectado como tipo de projeto
-        assert any(keyword in claude_content for keyword in ["RAG", "rag", "System", "projeto"]), \
-            "CLAUDE.md não tem informação básica do projeto"
+        assert (
+            any(keyword in claude_content for keyword in ["RAG", "rag", "System", "projeto"])
+        ), "CLAUDE.md não tem informação básica do projeto"
 
         # Verificar GEMINI.md
         gemini_md = project_path / "GEMINI.md"
@@ -110,14 +112,16 @@ class TestFullWorkflow:
 
         claude_content = claude_md.read_text(encoding="utf-8")
         # Verificar se menciona FastAPI OU React
-        assert "FastAPI" in claude_content or "fastapi" in claude_content or \
-               "React" in claude_content or "react" in claude_content, \
-            "CLAUDE.md não menciona FastAPI ou React"
+        assert (
+            "FastAPI" in claude_content or "fastapi" in claude_content or
+            "React" in claude_content or "react" in claude_content
+        ), "CLAUDE.md não menciona FastAPI ou React"
 
         # Verificar tipo de projeto
-        assert "Full-Stack" in claude_content or "full-stack" in claude_content or \
-               "Backend" in claude_content or "Frontend" in claude_content, \
-            "CLAUDE.md não indica projeto Full-Stack"
+        assert (
+            "Full-Stack" in claude_content or "full-stack" in claude_content or
+            "Backend" in claude_content or "Frontend" in claude_content
+        ), "CLAUDE.md não indica projeto Full-Stack"
 
         # Verificar GEMINI.md
         gemini_md = project_path / "GEMINI.md"
@@ -149,18 +153,59 @@ class TestFullWorkflow:
 
         # Verificar mensagem de erro
         output_lower = result.output.lower()
-        assert "não encontrado" in output_lower or \
-               "not found" in output_lower or \
-               "inválido" in output_lower or \
-               "erro" in output_lower or \
-               "error" in output_lower, \
-            f"Mensagem de erro não clara: {result.output}"
+        assert (
+            "não encontrado" in output_lower or
+            "not found" in output_lower or
+            "inválido" in output_lower or
+            "erro" in output_lower or
+            "error" in output_lower
+        ), f"Mensagem de erro não clara: {result.output}"
 
         # Garantir que nenhum arquivo foi criado
         assert not (invalid_path / "CLAUDE.md").exists(), \
             "CLAUDE.md não deveria ser criado para projeto inexistente"
         assert not (invalid_path / "GEMINI.md").exists(), \
             "GEMINI.md não deveria ser criado para projeto inexistente"
+
+    def test_e2e_data_pipeline_project(self, temp_dir, runner):
+        """
+        Testa o fluxo completo para um projeto de Data Pipeline.
+
+        Verifica:
+        - Detecção de Pandas e NumPy
+        - Tipo de projeto classificado corretamente
+        - Arquivos gerados contêm contexto de data pipeline
+        """
+        # Criar projeto fake Data Pipeline
+        project_info = create_fake_data_pipeline_project(temp_dir)
+        project_path = project_info["path"]
+
+        # Executar CLI com --yes
+        result = runner.invoke(main, [str(project_path), "--yes"])
+
+        # Validações
+        assert result.exit_code == 0, f"CLI falhou: {result.output}"
+
+        # Verificar CLAUDE.md
+        claude_md = project_path / "CLAUDE.md"
+        assert claude_md.exists(), "CLAUDE.md não foi criado"
+
+        claude_content = claude_md.read_text(encoding="utf-8")
+        assert any(
+            keyword in claude_content for keyword in ["Data Pipeline", "data-pipeline", "Pandas", "NumPy"]
+        ), "CLAUDE.md não menciona Data Pipeline, Pandas ou NumPy"
+
+        # Verificar GEMINI.md
+        gemini_md = project_path / "GEMINI.md"
+        assert gemini_md.exists(), "GEMINI.md não foi criado"
+
+        gemini_content = gemini_md.read_text(encoding="utf-8")
+        assert any(
+            keyword in gemini_content for keyword in ["Data Pipeline", "data-pipeline", "Pandas", "NumPy"]
+        ), "GEMINI.md não menciona Data Pipeline, Pandas ou NumPy"
+
+        # Cleanup
+        cleanup_fake_project(project_path)
 
 
 class TestPerformance:
@@ -213,15 +258,17 @@ class TestEdgeCases:
         # Ambos são aceitáveis, mas deve ser consistente
         if result.exit_code == 0:
             # Se gerou, deve ter criado arquivos
-            assert (empty_project / "CLAUDE.md").exists() or \
-                   (empty_project / "GEMINI.md").exists(), \
-                "Se exit_code=0, deveria ter gerado pelo menos um arquivo"
+            assert (
+                (empty_project / "CLAUDE.md").exists() or
+                (empty_project / "GEMINI.md").exists()
+            ), "Se exit_code=0, deveria ter gerado pelo menos um arquivo"
         else:
             # Se falhou, deve ter mensagem clara
-            assert "vazio" in result.output.lower() or \
-                   "empty" in result.output.lower() or \
-                   "erro" in result.output.lower(), \
-                "Mensagem de erro não clara para projeto vazio"
+            assert (
+                "vazio" in result.output.lower() or
+                "empty" in result.output.lower() or
+                "erro" in result.output.lower()
+            ), "Mensagem de erro não clara para projeto vazio"
 
         # Cleanup
         cleanup_fake_project(empty_project)
