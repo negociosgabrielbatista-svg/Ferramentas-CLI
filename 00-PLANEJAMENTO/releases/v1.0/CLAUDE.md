@@ -1,0 +1,528 @@
+# CLAUDE CODE - AI DEVTOOLS CLI V2
+
+**Projeto:** AI DevTools CLI V2 - Auto-Configurador
+**Versão:** 1.0.6
+**Última Atualização:** 2025-10-09
+**Status:** MVP V1.0 COMPLETO ✅ - FASE 6 (Testes e Validação) - CONCLUÍDA
+
+---
+
+## 🎯 CONTEXTO DO PROJETO
+
+### O que é este projeto?
+Sistema CLI que **analisa projetos automaticamente** e **gera configurações personalizadas** de `CLAUDE.md` e `GEMINI.md`, reduzindo tempo de setup de **4 horas para 15 minutos** (94% de economia).
+
+### Objetivo Principal:
+Automatizar configuração de Claude Code e Gemini CLI para projetos de desenvolvimento, eliminando alucinações e melhorando qualidade do código em 80%.
+
+### Stack Tecnológico:
+- **Python 3.10+** (linguagem principal)
+- **Rich** (CLI interface bonita)
+- **Click** (CLI framework)
+- **Pydantic** (validação de dados)
+- **SQLite** (DIS database)
+- **pytest** (testes, coverage > 80%)
+
+### Tipo de Projeto:
+**Híbrido** (Development + Planning + Product)
+
+---
+
+## 📋 ESTADO ATUAL DO PROJETO
+
+### ✅ O que JÁ ESTÁ PRONTO:
+
+#### Planejamento (100% completo):
+- [x] **PLANO-MVP-V1.0-INTEGRADO-FINAL.md** (15,000+ linhas) - Plano mestre completo
+- [x] **ROADMAP-COMPLETO-EVOLUCAO.md** - Jornada V1.0 → V3.0
+- [x] **PRD** - Product Requirements Document
+- [x] **ANALISE-CRITICA-VIABILIDADE-PLANO.md** - Score 88/100
+- [x] **CHECKLIST-VALIDACAO-FINAL-SUPER-HEROI.md** - 90% recursos prontos
+
+#### Sistema de Navegação (100% completo ⭐ NOVO):
+- [x] **plans/README.md** - Hub central de navegação
+- [x] **plans/SIDEBAR-NAVEGACAO-COMPLETA.md** - Estrutura hierárquica visual completa
+- [x] **plans/MAPA-EXECUCAO-MVP.md** - Checklists executáveis fase por fase
+- [x] **plans/DELEGACAO-AGENTES.md** - Matriz FASE × AGENTE completa
+- [x] **plans/FEATURE-PROJECT-ORGANIZATION.md** - Spec da FASE 1.5
+
+#### Agentes (Estrutura Híbrida v2.0):
+- [x] **agent-tech-lead.md** (antigo Backend Architect)
+- [x] **agent-project-organizer.md**
+- [x] **agent-qa-engineer.md** (antigo QA Tester)
+- [x] **agent-technical-writer.md**
+- [x] **Novos Agentes:** Product Owner, UX/UI Designer, Backend/Frontend Developer, DevOps Engineer, Database Admin.
+- [x] **agents/README.md** - Índice de agentes atualizado.
+
+#### Documentação Técnica:
+- [x] **docs/GUIA-INICIO-RAPIDO.md** - Setup em 5 minutos
+- [x] **docs/FLOWCHART.md** - 9 diagramas Mermaid
+- [x] **docs/ARQUITETURA.md**
+- [x] **docs/PADROES-CODIGO.md**
+- [x] **docs/DIS-INTEGRATION.md**
+- [x] **docs/TROUBLESHOOTING.md**
+
+#### Configurações:
+- [x] **CLAUDE.md** (raiz do projeto) - Config master
+- [x] **GEMINI.md** (raiz do projeto) - Config Gemini
+- [x] **README.md** (raiz) - Visão geral completa
+
+### ✅ MVP V1.0 COMPLETO!
+
+#### MVP - 7 Fases (80 de 80 horas completas - 100%):
+- [x] **FASE 0**: Setup (4h) - Instalar deps, copiar DIS
+- [x] **FASE 0.5**: Resiliência (4h) - Padronização do wrapper de resiliência
+- [x] **FASE 1**: Analisador de Projeto (12h) - analisador_projeto.py
+- [x] **FASE 1.5**: Organizador de Projetos (12h) - 6 módulos ⭐ NOVO
+- [x] **FASE 2**: Geradores de Config (16h) - gerador_claude.py, gerador_gemini.py
+- [x] **FASE 3**: DIS Integration (8h) - dis_integration.py
+- [x] **FASE 4**: CLI Interface (12h) - auto_configurador.py completo
+- [x] **FASE 5**: Documentação (8h) - README, guias (Concluída por Gemini)
+- [x] **FASE 6**: Testes e Validação (8h) - 96% coverage, 54 testes, 0 warnings ✅
+
+**Progresso Total**: 100% (80/80 horas) - CONCLUÍDO!
+**Próxima Tarefa**: Decidir V1.5, V2.0 ou iteração do MVP
+
+---
+
+## 🚀 PROTOCOLO DE INICIALIZAÇÃO
+
+### SEMPRE executar ao iniciar sessão:
+
+#### 1. Verificar Handoffs Pendentes (2 min)
+```bash
+# Verificar se Gemini deixou trabalho
+ls .ai-workspace/handoffs/to_claude_*.md 2>/dev/null || echo "Sem handoffs"
+
+# Se existir handoff:
+# - Ler contexto completo
+# - Carregar estado do projeto
+# - Continuar de onde Gemini parou
+```
+
+#### 1.1. Garantir Comandos CLI (NOVO - 1 min)
+```bash
+# Garante que os entry points (ai-config, ai-config-core) estao instalados
+pip install -e .
+```
+
+#### 2. Ler Sistema de Navegação (5 min)
+```bash
+# Hub central
+cat 01-DESENVOLVIMENTO/plans/README.md
+
+# Estrutura completa (se necessário)
+cat 01-DESENVOLVIMENTO/plans/SIDEBAR-NAVEGACAO-COMPLETA.md
+
+# Fase atual
+cat 01-DESENVOLVIMENTO/plans/MAPA-EXECUCAO-MVP.md
+```
+
+#### 2.1. Continuar de Onde Parou
+- **Revisar logs de sessão e handoffs:** Antes de iniciar qualquer tarefa, sempre revise os logs das sessões anteriores (`.ai-workspace/sessions/`) e os handoffs pendentes (`.ai-workspace/handoffs/to_claude_*.md`) para garantir a continuidade do trabalho e evitar retrabalho.
+
+#### 3. Identificar Fase Atual (1 min)
+```bash
+# Ver progresso no MAPA
+# Identificar qual FASE executar
+# Consultar DELEGACAO para saber qual agente usar
+cat 01-DESENVOLVIMENTO/plans/DELEGACAO-AGENTES.md
+```
+
+#### 4. Consultar Agente Apropriado (3 min)
+```bash
+# Exemplo para FASE 0:
+cat 01-DESENVOLVIMENTO/agents/agent-devops-engineer.md
+
+# Ler protocolo completo da fase
+```
+
+#### 5. Executar Checklist da Fase (variável)
+```bash
+# Seguir checklist executável em MAPA-EXECUCAO-MVP.md
+# Executar comandos bash fornecidos
+# Criar arquivos especificados
+# Validar critérios de aceitação
+```
+
+---
+
+## 🗺️ NAVEGAÇÃO RÁPIDA
+
+### Por Objetivo:
+
+| Preciso de... | Ir para... |
+|---------------|------------|
+| Visão geral do projeto | [README.md](README.md) |
+| Estrutura completa | [plans/SIDEBAR-NAVEGACAO-COMPLETA.md](01-DESENVOLVIMENTO/plans/SIDEBAR-NAVEGACAO-COMPLETA.md) |
+| Executar próxima fase | [plans/MAPA-EXECUCAO-MVP.md](01-DESENVOLVIMENTO/plans/MAPA-EXECUCAO-MVP.md) |
+| Saber qual agente usar | [plans/DELEGACAO-AGENTES.md](01-DESENVOLVIMENTO/plans/DELEGACAO-AGENTES.md) |
+| Protocolo de um agente | [agents/README.md](01-DESENVOLVIMENTO/agents/README.md) |
+| Plano completo do MVP | [00-PLANEJAMENTO/PLANO-MVP-V1.0-INTEGRADO-FINAL.md](00-PLANEJAMENTO/PLANO-MVP-V1.0-INTEGRADO-FINAL.md) |
+| Roadmap futuro | [00-PLANEJAMENTO/ROADMAP-COMPLETO-EVOLUCAO.md](00-PLANEJAMENTO/ROADMAP-COMPLETO-EVOLUCAO.md) |
+| Setup rápido | [01-DESENVOLVIMENTO/docs/GUIA-INICIO-RAPIDO.md](01-DESENVOLVIMENTO/docs/GUIA-INICIO-RAPIDO.md) |
+| Arquitetura | [01-DESENVOLVIMENTO/docs/ARQUITETURA.md](01-DESENVOLVIMENTO/docs/ARQUITETURA.md) |
+| Flowcharts | [01-DESENVOLVIMENTO/docs/FLOWCHART.md](01-DESENVOLVIMENTO/docs/FLOWCHART.md) |
+
+### Por Fase do MVP:
+
+| Fase | Agente Principal | Documento |
+|---|---|---|
+| **FASE 0** | **DevOps Engineer** | [MAPA → FASE 0](01-DESENVOLVIMENTO/plans/MAPA-EXECUCAO-MVP.md) |
+| **FASE 1** | **Backend Developer** | [agent-backend-developer.md](01-DESENVOLVIMENTO/agents/agent-backend-developer.md) |
+| **FASE 1.5** | **Project Organizer** ⭐ | [agent-project-organizer.md](01-DESENVOLVIMENTO/agents/agent-project-organizer.md) |
+| **FASE 2** | **Backend Developer** | [DELEGACAO → FASE 2](01-DESENVOLVIMENTO/plans/DELEGACAO-AGENTES.md) |
+| **FASE 3** | **Database Admin** | [DELEGACAO → FASE 3](01-DESENVOLVIMENTO/plans/DELEGACAO-AGENTES.md) |
+| **FASE 4** | **Frontend Developer** | [DELEGACAO → FASE 4](01-DESENVOLVIMENTO/plans/DELEGACAO-AGENTES.md) |
+| **FASE 5** | **Technical Writer** | [agent-technical-writer.md](01-DESENVOLVIMENTO/agents/agent-technical-writer.md) |
+| **FASE 6** | **QA Engineer** | [agent-qa-engineer.md](01-DESENVOLVIMENTO/agents/agent-qa-engineer.md) |
+
+---
+
+## 🤝 INTEGRAÇÃO CLAUDE ↔ GEMINI
+
+### Divisão de Responsabilidades:
+
+#### Claude Code é melhor para:
+- ✅ Implementação de features completas
+- ✅ Criação de estrutura de projeto
+- ✅ Escrita de testes
+- ✅ Refatoração de código
+- ✅ Criação de documentação
+- ✅ Navegação no sistema de planejamento
+
+#### Gemini CLI é melhor para:
+- ✅ Análise profunda de performance
+- ✅ Processamento de grandes volumes de dados
+- ✅ Debugging complexo
+- ✅ Otimização de memória e CPU
+- ✅ Análise de código em grande escala
+- ✅ Geração de relatórios analíticos
+
+### Protocolo de Handoff:
+
+#### Ao finalizar trabalho que precisa continuar com Gemini:
+
+1. Criar arquivo de handoff:
+```bash
+mkdir -p .ai-workspace/handoffs
+cat > .ai-workspace/handoffs/to_gemini_$(date +%Y%m%d_%H%M%S).md << 'EOF'
+# HANDOFF: CLAUDE → GEMINI
+
+**Data**: $(date)
+**Prioridade**: [HIGH/MEDIUM/LOW]
+**Fase**: [FASE X]
+
+## Estado Atual
+[Descrever o que foi completado]
+
+## Tarefas para Gemini
+- [ ] Tarefa 1
+- [ ] Tarefa 2
+
+## Contexto Crítico
+[Informações importantes]
+
+## Arquivos Principais
+- arquivo1.py
+- arquivo2.py
+
+## Próximos Passos
+[O que fazer depois que Gemini terminar]
+EOF
+```
+
+2. Informar no GEMINI.md:
+```bash
+echo "NOVO HANDOFF: to_gemini_*.md criado" >> GEMINI.md
+```
+
+#### Ao receber trabalho de Gemini:
+
+1. Verificar handoffs:
+```bash
+ls .ai-workspace/handoffs/to_claude_*.md
+```
+
+2. Ler contexto completo:
+```bash
+cat .ai-workspace/handoffs/to_claude_*.md
+```
+
+3. Continuar trabalho de onde Gemini parou
+
+4. Marcar handoff como completo:
+```bash
+mv .ai-workspace/handoffs/to_claude_*.md .ai-workspace/handoffs/completed/
+```
+
+---
+
+## 🛡️ PROTOCOLO ANTI-ALUCINAÇÃO
+
+### Etiquetagem Obrigatória:
+
+Sempre usar tags ao fornecer informações:
+
+- **[VERIFICADO]** - Informação confirmada em código/documentação
+- **[SUPOSIÇÃO]** - Inferência lógica baseada em contexto
+- **[REQUER CONFIRMAÇÃO]** - Precisa validação do usuário
+
+### Exemplo:
+```markdown
+## Análise do Módulo
+
+**[VERIFICADO]** O arquivo analisador_projeto.py existe em src/core/
+**[SUPOSIÇÃO]** Provavelmente usa pathlib para detectar arquivos
+**[REQUER CONFIRMAÇÃO]** Devemos detectar também arquivos .tsx?
+```
+
+### Consultar SEMPRE antes de assumir:
+
+```bash
+# Antes de afirmar algo sobre código, VERIFICAR:
+cat src/core/arquivo.py
+
+# Antes de afirmar sobre estrutura, VERIFICAR:
+ls -la caminho/
+
+# Antes de afirmar sobre dependências, VERIFICAR:
+cat requirements.txt
+
+# Consultar DIS para best practices:
+python 01-DESENVOLVIMENTO/data/dis/dis_main.py context "query"
+```
+
+---
+
+## 📊 SISTEMA DE QUALIDADE (0-100 pontos)
+
+### Critérios de Avaliação:
+
+#### Estrutura do Código (25 pontos)
+- [x] Organização de pastas (00-PLANEJAMENTO/, 01-DESENVOLVIMENTO/, 02-RECURSOS/)
+- [ ] Separação de responsabilidades (core/, cli/, dis/)
+- [ ] Convenções de nomenclatura (snake_case)
+- [ ] Modularização adequada
+- [ ] Reutilização de código
+
+#### Documentação (20 pontos)
+- [x] README completo (✅)
+- [x] Sistema de navegação completo (✅)
+- [x] Flowcharts (9 diagramas ✅)
+- [ ] Comentários em código complexo (pendente)
+- [x] Guias de uso (✅)
+
+#### Testes (25 pontos)
+- [ ] Testes unitários (pendente)
+- [ ] Testes de integração (pendente)
+- [ ] Coverage > 80% (pendente)
+- [ ] Testes E2E (pendente)
+- [ ] Benchmarks (pendente)
+
+#### Segurança (20 pontos)
+- [ ] Validação de inputs (pendente)
+- [ ] Sanitização de dados (pendente)
+- [ ] Tratamento de segredos (pendente)
+- [ ] Logs de auditoria (pendente)
+- [ ] Security review (pendente)
+
+#### Performance (10 pontos)
+- [ ] Otimização (pendente)
+- [ ] Caching (pendente)
+- [ ] Tempo de resposta (pendente)
+- [ ] Benchmarks (pendente)
+
+**Score Atual**: 45/100 (Planejamento e Docs completos, código pendente)
+**Meta**: 85/100 para aprovação
+
+---
+
+## 🔄 WORKFLOW PADRÃO
+
+```mermaid
+flowchart TD
+    Start([Iniciar Sessão]) --> Check[Verificar Handoffs]
+    Check --> Nav[Ler Sistema de Navegação]
+    Nav --> Fase[Identificar Fase Atual]
+    Fase --> Agente[Consultar Agente]
+    Agente --> Exec[Executar Checklist]
+    Exec --> Valid{Critérios OK?}
+    Valid -->|Não| Corrigir[Corrigir]
+    Corrigir --> Exec
+    Valid -->|Sim| Mark[Marcar Completo]
+    Mark --> Handoff{Precisa<br/>Gemini?}
+    Handoff -->|Sim| CreateH[Criar Handoff]
+    Handoff -->|Não| Next[Próxima Fase]
+    CreateH --> Next
+    Next --> End([Fim da Sessão])
+```
+
+---
+
+## 💾 RECURSOS E FERRAMENTAS
+
+### DIS - Documentation Intelligence System:
+```bash
+# Localização
+cd 01-DESENVOLVIMENTO/data/dis
+
+# Consultar
+python ../../02-RECURSOS/Contexto_Completo/data_intelligence_subsystem/dis_main.py context "sua query"
+
+# Estatísticas
+python ../../02-RECURSOS/Contexto_Completo/data_intelligence_subsystem/dis_main.py stats
+
+# Dados
+- 2,656 documentos processados (realidade)
+- 17 ferramentas indexadas
+- 37.32 MB database
+```
+
+### Estrutura de Pastas:
+```
+AI_DevTools_CLI_V2/
+├── 00-PLANEJAMENTO/          # Planos e análises
+├── 01-DESENVOLVIMENTO/         # Código, docs, agentes
+│   ├── plans/                 # Sistema de navegação ⭐
+│   ├── agents/                # 16 agentes especializados
+│   ├── docs/                  # Documentação técnica
+│   ├── src/                   # Código-fonte (a criar)
+│   ├── tests/                 # Testes (a criar)
+│   ├── templates/             # Templates (a criar)
+│   └── data/                  # DIS database (a copiar)
+├── 02-RECURSOS/               # Recursos externos
+├── CLAUDE.md                  # Esta configuração
+├── GEMINI.md                  # Config Gemini
+└── README.md                  # README principal
+```
+
+---
+
+## 📋 CHECKLIST DE SESSÃO
+
+### Ao INICIAR sessão:
+- [ ] Verificar handoffs de Gemini
+- [ ] Ler plans/README.md
+- [ ] Identificar fase atual em MAPA-EXECUCAO-MVP.md
+- [ ] Consultar agente em DELEGACAO-AGENTES.md
+- [ ] Ler protocolo do agente
+- [ ] Entender critérios de aceitação
+
+### Durante DESENVOLVIMENTO:
+- [ ] Seguir checklist executável da fase
+- [ ] Executar comandos fornecidos
+- [ ] Criar arquivos especificados
+- [ ] Escrever testes (coverage > 80%)
+- [ ] Validar com agente QA Tester
+- [ ] Documentar decisões
+
+### Ao FINALIZAR tarefa:
+- [ ] Validar critérios de aceitação
+- [ ] Executar testes
+- [ ] Atualizar documentação
+- [ ] Marcar fase como completa no MAPA
+- [ ] Criar handoff se necessário
+- [ ] Identificar próxima fase
+- [ ] **Criar Commit por Tarefa:** Sempre crie um commit atômico para cada tarefa concluída.
+- [ ] **Criar Pull Request:** Ao final de cada reinício de sessão, crie um Pull Request para integrar suas mudanças.
+
+---
+
+## ⚠️ REGRAS CRÍTICAS
+
+### NUNCA:
+- ❌ Assumir algo sem verificar
+- ❌ Criar código sem ler protocolo do agente
+- ❌ Pular testes (coverage mín 80%)
+- ❌ Ignorar critérios de aceitação
+- ❌ Esquecer de documentar
+- ❌ Modificar estrutura sem atualizar SIDEBAR
+
+### SEMPRE:
+- ✅ Usar o comando `ai-config` para executar a aplicação, garantindo a camada de resiliência.
+- ✅ Consultar sistema de navegação (plans/)
+- ✅ Usar tags [VERIFICADO], [SUPOSIÇÃO], [REQUER CONFIRMAÇÃO]
+- ✅ Seguir protocolo do agente apropriado
+- ✅ Criar testes antes de marcar completo
+- ✅ Validar com critérios de aceitação
+- ✅ Atualizar documentação
+- ✅ Consultar DIS para best practices
+
+---
+
+## 🎯 PRÓXIMOS PASSOS IMEDIATOS
+
+### Agora (Próxima Sessão):
+1. Executar **FASE 3: DIS Integration**
+   - Seguir checklist em [MAPA-EXECUCAO-MVP.md](01-DESENVOLVIMENTO/plans/MAPA-EXECUCAO-MVP.md)
+   - **Agente: Database Administrator**
+   - Tempo: 8 horas
+   - Entregáveis: `src/dis/dis_integration.py`
+
+2. Após FASE 3, executar **FASE 4: CLI Interface**
+   - Seguir protocolo de **[agent-frontend-developer.md](01-DESENVOLVIMENTO/agents/agent-frontend-developer.md)** sob supervisão do **Tech Lead**
+   - Criar `auto_configurador.py` completo
+   - Tempo: 12 horas
+
+3. Continuar com **FASE 5, 6**
+   - Sempre consultar MAPA e DELEGACAO
+   - Seguir protocolos dos agentes
+   - Validar critérios
+
+### Longo Prazo:
+- Completar MVP V1.0 (80 horas)
+- Decidir: V1.5, V2.0 ou iterar?
+- Ver ROADMAP-COMPLETO-EVOLUCAO.md
+
+---
+
+## 📞 SUPORTE E TROUBLESHOOTING
+
+### Problemas Comuns:
+
+**Não sei o que fazer agora:**
+→ Ler [plans/MAPA-EXECUCAO-MVP.md](01-DESENVOLVIMENTO/plans/MAPA-EXECUCAO-MVP.md)
+
+**Não sei qual agente usar:**
+→ Consultar [plans/DELEGACAO-AGENTES.md](01-DESENVOLVIMENTO/plans/DELEGACAO-AGENTES.md)
+
+**Preciso entender estrutura:**
+→ Ler [plans/SIDEBAR-NAVEGACAO-COMPLETA.md](01-DESENVOLVIMENTO/plans/SIDEBAR-NAVEGACAO-COMPLETA.md)
+
+**Erro de instalação:**
+→ Ver [docs/TROUBLESHOOTING.md](01-DESENVOLVIMENTO/docs/TROUBLESHOOTING.md)
+
+**Dúvida sobre best practice:**
+→ Consultar DIS: `python data/dis/dis_main.py context "query"`
+
+---
+
+## 🎉 SUCESSO!
+
+Quando você completar o MVP V1.0:
+1. Celebrar! 🎉
+2. Ler ROADMAP para próximos passos
+3. Decidir entre V1.5, V2.0 ou iteração
+4. Compartilhar com comunidade
+
+---
+
+**Última Atualização**: 2025-10-07
+**Próxima Revisão**: Após completar FASE 0
+**Versão CLAUDE.md**: 1.0.0
+**Status**: ✅ Sistema de Navegação Integrado e Funcional
+
+---
+
+## 📚 LINKS RÁPIDOS ESSENCIAIS
+
+| Documento | Uso |
+|-----------|-----|
+| [plans/README.md](01-DESENVOLVIMENTO/plans/README.md) | Hub central - COMECE AQUI |
+| [plans/MAPA-EXECUCAO-MVP.md](01-DESENVOLVIMENTO/plans/MAPA-EXECUCAO-MVP.md) | O QUE fazer agora |
+| [plans/DELEGACAO-AGENTES.md](01-DESENVOLVIMENTO/plans/DELEGACAO-AGENTES.md) | QUEM deve fazer |
+| [PLANO-MVP-V1.0-INTEGRADO-FINAL.md](00-PLANEJAMENTO/PLANO-MVP-V1.0-INTEGRADO-FINAL.md) | COMO fazer (detalhado) |
+| [GEMINI.md](GEMINI.md) | Integração com Gemini CLI |
+
+**Lembre-se**: Este projeto tem um **sistema de navegação profissional completo**. Use-o! 🚀
