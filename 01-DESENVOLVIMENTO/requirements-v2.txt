@@ -1,0 +1,48 @@
+# AI DevTools CLI V2.0 - Professional Edition
+# Dependencies for V2.0 features
+
+# ============================================
+# V1.0 Core Dependencies (Mantidas)
+# ============================================
+rich>=13.0.0
+click>=8.1.0
+pydantic>=2.0.0
+pytest>=7.4.0
+pytest-cov>=4.1.0
+
+# ============================================
+# V2.0 New Dependencies
+# ============================================
+
+# MCP Server (Model Context Protocol)
+fastapi>=0.109.0
+uvicorn[standard]>=0.27.0
+websockets>=12.0
+python-multipart>=0.0.9
+
+# Semantic Search Engine
+chromadb>=0.4.22
+sentence-transformers>=2.3.1
+# openai>=1.10.0  # Optional: for OpenAI embeddings
+
+# Analytics Backend
+sqlalchemy>=2.0.25
+pandas>=2.1.4
+numpy>=1.26.3
+alembic>=1.13.1  # Database migrations
+
+# Learning Engine & Memory System
+scikit-learn>=1.4.0
+joblib>=1.3.2
+# redis>=5.0.1  # Optional: for distributed cache
+
+# Development & Testing
+black>=24.1.1
+flake8>=7.0.0
+mypy>=1.8.0
+pytest-asyncio>=0.23.0  # For async tests
+httpx>=0.26.0  # For FastAPI testing
+
+# Documentation
+mkdocs>=1.5.3
+mkdocs-material>=9.5.3
