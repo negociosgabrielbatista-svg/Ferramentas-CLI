@@ -1,0 +1,89 @@
+name: CI V2.0 - Professional Edition
+
+on:
+  push:
+    branches: [ develop, main, "feature/v2-*" ]
+  pull_request:
+    branches: [ develop, main ]
+
+jobs:
+  test:
+    name: Test Python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          cd 01-DESENVOLVIMENTO
+          python -m pip install --upgrade pip
+          pip install -r requirements-v2.txt
+
+      - name: Lint with flake8
+        run: |
+          cd 01-DESENVOLVIMENTO
+          # Stop build if there are Python syntax errors or undefined names
+          flake8 src/ --count --select=E9,F63,F7,F82 --show-source --statistics
+          # Exit-zero treats all errors as warnings
+          flake8 src/ --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
+
+      - name: Type check with mypy
+        continue-on-error: true
+        run: |
+          cd 01-DESENVOLVIMENTO
+          mypy src/ --ignore-missing-imports --no-strict-optional
+
+      - name: Test with pytest
+        run: |
+          cd 01-DESENVOLVIMENTO
+          pytest tests/ -v --cov=src --cov-report=xml --cov-report=term-missing --tb=short
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v4
+        with:
+          file: ./01-DESENVOLVIMENTO/coverage.xml
+          flags: unittests
+          name: codecov-v2
+          fail_ci_if_error: false
+          token: ${{ secrets.CODECOV_TOKEN }}
+
+  lint:
+    name: Code Quality
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          cd 01-DESENVOLVIMENTO
+          python -m pip install --upgrade pip
+          pip install black flake8 mypy
+
+      - name: Check code formatting with black
+        run: |
+          cd 01-DESENVOLVIMENTO
+          black --check src/ tests/
+
+      - name: Lint with flake8 (detailed)
+        run: |
+          cd 01-DESENVOLVIMENTO
+          flake8 src/ tests/ --count --show-source --statistics
