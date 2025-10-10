@@ -21,7 +21,8 @@
       "Bash(git commit:*)",
       "Bash(git checkout:*)",
       "Bash(git merge:*)",
-      "Bash(git push:*)"
+      "Bash(git push:*)",
+      "Bash(venv/Scripts/python.exe -m pytest tests/ -v --tb=short)"
     ],
     "deny": [],
     "ask": []
