@@ -11,7 +11,17 @@
       "Bash(git add:*)",
       "Bash(git commit -m \"$(cat <<''EOF''\nchore: organize project structure - move planning docs to archive\n\n- Move 4 legacy planning docs to 00-PLANEJAMENTO/archive/\n  - PLANO-MASTER-OTIMIZACAO-V2.md\n  - PLANO-MASTER-COMPLETO-EXPANDIDO.md\n  - APROVEITAMENTO-ARQUIVOS-EXISTENTES.md\n  - PLANO-DEFINITIVO-PROFISSIONAL-V2.md\n- Move avaliacao-plan.md to .ai-workspace/templates/\n- Move AVALIACAO-GEMINI-TRABALHO.md to .ai-workspace/reports/\n- Create .ai-workspace/ structure (reports/, templates/)\n- Clean up nul file\n- Update .gitignore with comprehensive Python, testing, and Windows entries\n\nThis cleanup prepares the project for FASE 6 completion.\n\n🦸‍♂️ Generated with [Claude Code](https://claude.com/claude-code) - Superhero Mode\n\nCo-Authored-By: Claude <noreply@anthropic.com>\nEOF\n)\")",
       "Bash(python -m pytest tests/unit/ -v --tb=short)",
-      "Bash(venv/Scripts/pytest.exe tests/unit/ -v --tb=short)"
+      "Bash(venv/Scripts/pytest.exe tests/unit/ -v --tb=short)",
+      "Bash(pip install:*)",
+      "Bash(where python)",
+      "Bash(where python3)",
+      "Bash(mv:*)",
+      "Bash(venv/Scripts/python.exe -m pytest tests/ -v --tb=short --cov=src --cov-report=term-missing)",
+      "Bash(git log:*)",
+      "Bash(git commit:*)",
+      "Bash(git checkout:*)",
+      "Bash(git merge:*)",
+      "Bash(git push:*)"
     ],
     "deny": [],
     "ask": []
