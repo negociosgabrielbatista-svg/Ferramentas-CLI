@@ -1,11 +1,55 @@
 # GEMINI CLI - CONFIGURACAO DO PROJETO AI DEVTOOLS V2
 
+## ⚠️ PROTOCOLO CRÍTICO DE HANDOFF
+
+**REGRA OBRIGATÓRIA:** SEMPRE criar handoff quando:
+
+1. ✅ **Completar uma tarefa significativa** - Análise, implementação, correção ou otimização concluída
+2. ✅ **Atingir 150,000 tokens** (75% do limite de 200,000) - Prevenir perda de contexto
+3. ✅ **Terminar sessão de trabalho** - Garantir continuidade para próxima sessão
+4. ✅ **Encontrar bloqueio** - Problema que requer expertise de Claude
+5. ✅ **Finalizar dia de trabalho** - Documentar progresso e próximos passos
+
+### Formato do Handoff:
+
+```markdown
+# HANDOFF: GEMINI → CLAUDE
+
+**Data:** YYYY-MM-DD HH:MM
+**Prioridade:** [HIGH/MEDIUM/LOW]
+**Token Count:** X/200,000
+
+## Contexto
+[O que estava sendo feito]
+
+## Trabalho Completado
+- [x] Tarefa 1
+- [x] Tarefa 2
+
+## Próximos Passos
+- [ ] Tarefa pendente 1
+- [ ] Tarefa pendente 2
+
+## Arquivos Modificados
+- arquivo1.py
+- arquivo2.py
+
+## Notas Importantes
+[Decisões, bloqueios, descobertas]
+```
+
+**Localização:** `.ai-workspace/handoffs/to_claude_YYYYMMDD_HHMM.md`
+
+---
+
 ## CONTEXTO DO PROJETO
 **Nome:** AI DevTools CLI V2 - Auto-Configurador
 **Objetivo:** Sistema que analisa projetos e gera CLAUDE.md e GEMINI.md personalizados
 **Tipo:** CLI Tool - Python
 **Complexidade:** Media-Alta
 **Criado:** 2025-10-07
+**Versão Atual:** 2.0.0-planning
+**Status:** V1.0 COMPLETO ✅ | V2.0 PLANEJAMENTO COMPLETO ✅
 
 ---
 
@@ -1236,5 +1280,36 @@ Conteúdo para atualização manual do `GEMINI.md`:
 
   Vou tentar fazer a atualização agora. Se falhar novamente, voltaremos à opção de atualização manual.   
 
-  Vou construir a chamada replace para atualizar o GEMINI.md com o conteúdo que gerei anteriormente.     
+  Vou construir a chamada replace para atualizar o GEMINI.md com o conteúdo que gerei anteriormente.
 ✕ [API Error: Model stream ended without a finish reason.]
+
+---
+
+## 🚀 NOVIDADES V2.0
+
+### Planejamento Completo (37 documentos criados!)
+- ✅ **Backup V1.0:** Completo em `00-PLANEJAMENTO/releases/v1.0/`
+- ✅ **Roadmap V2:** 8 semanas, 5 pilares (MCP, Search, Analytics, Learning, Memory)
+- ✅ **Git Workflow:** GitFlow profissional definido
+- ✅ **Auto-Documentation:** Feature para gerar docs automaticamente! ⭐
+
+### Documentação V2.0
+- **[ROADMAP-V2-PROFESSIONAL.md](00-PLANEJAMENTO/v2/ROADMAP-V2-PROFESSIONAL.md)** - Visão completa
+- **[MAPA-EXECUCAO-V2.md](00-PLANEJAMENTO/v2/MAPA-EXECUCAO-V2.md)** - Checklists executáveis
+- **[GIT-WORKFLOW-V2.md](00-PLANEJAMENTO/v2/GIT-WORKFLOW-V2.md)** - Padrões Git
+- **[FEATURE-AUTO-DOCUMENTATION.md](00-PLANEJAMENTO/v2/FEATURE-AUTO-DOCUMENTATION.md)** - Geração automática de docs
+- **[RELATORIO-EXECUTIVO-V2.md](00-PLANEJAMENTO/v2/RELATORIO-EXECUTIVO-V2.md)** - Sumário executivo
+
+### Próximas Funcionalidades
+🔜 **V1.5:** Auto-Documentation Generator (gera ROADMAP, Git Workflow, PR templates, etc)
+🔜 **V2.0:** MCP Server, Semantic Search, Analytics Dashboard, Learning Engine, Memory System
+
+### Handoff para Próxima Sessão
+📋 **Ver:** `.ai-workspace/handoffs/to_next_agent_v2_start.md` para contexto completo de início V2.0
+
+---
+
+**Versao:** 2.0.0-planning
+**Ultima atualizacao:** 2025-10-09
+**Proximo marco:** V2.0 Professional (8 semanas, 320h)
+**Status:** V1.0 COMPLETO ✅ | V2.0 PLANEJAMENTO COMPLETO ✅

@@ -181,6 +181,45 @@ cat 01-DESENVOLVIMENTO/agents/agent-devops-engineer.md
 
 ## 🤝 INTEGRAÇÃO CLAUDE ↔ GEMINI
 
+### ⚠️ PROTOCOLO CRÍTICO DE HANDOFF
+
+**REGRA OBRIGATÓRIA:** SEMPRE criar handoff quando:
+1. ✅ **Completar uma tarefa significativa** (feature, fase, módulo)
+2. ✅ **Atingir 150,000 tokens** (75% do limite de 200,000)
+3. ✅ **Terminar sessão de trabalho** (antes de desconectar)
+4. ✅ **Encontrar bloqueio** que requer expertise de Gemini
+5. ✅ **Finalizar dia de trabalho** (antes de pausar)
+
+**Formato do Handoff:**
+```bash
+# Local: .ai-workspace/handoffs/
+# Arquivo: to_gemini_YYYYMMDD_HHMMSS.md
+
+# Template mínimo:
+## CONTEXTO
+[O que foi feito até agora]
+
+## STATUS ATUAL
+[Branch, commits, arquivos modificados]
+
+## PRÓXIMOS PASSOS
+[O que fazer em seguida]
+
+## BLOQUEIOS/DÚVIDAS
+[Se houver algum]
+
+## TOKENS USADOS
+[Contador de tokens atual]
+```
+
+**Exemplo de Verificação de Tokens:**
+```python
+# Verificar antes de continuar tarefa grande:
+if tokens_used > 150000:
+    criar_handoff_para_gemini()
+    pausar_trabalho()
+```
+
 ### Divisão de Responsabilidades:
 
 #### Claude Code é melhor para:
