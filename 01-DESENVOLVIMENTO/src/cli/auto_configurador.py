@@ -131,10 +131,35 @@ def main(project_path, init, add_docs, regen, yes):
         # Placeholder for the new auto-documentation logic
         if init:
             console.print(Panel("[bold yellow]Modo --init: Iniciando configuração interativa...[/bold yellow]"))
-            doc_config = coletar_config_interativa()
-            console.print("\n[bold green]Configuração coletada:[/bold green]")
-            console.print(doc_config.dict())
-            # Aqui virá a lógica para chamar o GeradorDocs com a config
+            try:
+                doc_config = coletar_config_interativa()
+                console.print("\n[bold green]Configuração coletada:[/bold green]")
+                console.print(str(doc_config.dict()))
+
+                template_path = Path(__file__).parent.parent / "templates" / "docs"
+                gerador = GeradorDocs(doc_config.dict(), template_path)
+
+                with console.status("[bold green]Gerando documentos...[/bold green]"):
+                    documentos = gerador.gerar_todos()
+                    
+                    # O project_path no modo --init será o diretório atual
+                    init_path = Path.cwd() 
+                    
+                    for file_name, content in documentos.items():
+                        # Garante que o subdiretório .github exista, se necessário
+                        if file_name.startswith('.github'):
+                            (init_path / '.github').mkdir(exist_ok=True)
+                        
+                        file_path = init_path / file_name
+                        file_path.write_text(content, encoding="utf-8")
+                        console.log(f"Arquivo gerado: [cyan]{file_path}[/cyan]")
+
+                console.print(Panel("[bold green]>> Documentação inicial do projeto gerada com sucesso! <<[/bold green]"))
+
+            except Exception as e:
+                console.print(f"[bold red]Ocorreu um erro durante o modo --init: {e}[/bold red]")
+            
+            return
         
         if add_docs:
             console.print(Panel("[bold yellow]Modo --add-docs: Adicionando documentação...[/bold yellow]"))
