@@ -1,5 +1,104 @@
 import click
+import questionary
+from pydantic import BaseModel
 from rich.console import Console
+
+class DocConfig(BaseModel):
+    project_type: str
+    project_name: str
+    git_workflow: str
+    num_phases: int
+    team_size: int
+    include_contributing: bool
+    include_ci_examples: bool
+    doc_language: str
+    detail_level: str
+
+def coletar_config_interativa() -> DocConfig:
+    """Coleta configuração via perguntas interativas."""
+    console = Console()
+    console.print("\n[bold cyan]📝 Vamos personalizar a documentação do seu projeto![/]\n")
+
+    # 1. Tipo de projeto
+    tipo_projeto = questionary.select(
+        "Qual o tipo do seu projeto?",
+        choices=[
+            "RAG System (LangChain, ChromaDB)",
+            "Full-Stack (Backend + Frontend)",
+            "Data Pipeline (ETL, Airflow)",
+            "API REST (FastAPI, Django)",
+            "CLI Tool",
+            "Library/Package",
+            "Outro"
+        ]
+    ).ask()
+
+    # 2. Nome do projeto
+    nome_projeto = questionary.text(
+        "Nome do projeto:",
+        default=Path.cwd().name
+    ).ask()
+
+    # 3. Git workflow
+    git_workflow = questionary.select(
+        "Qual workflow Git você prefere?",
+        choices=[
+            "GitFlow (branches: main, develop, feature/*, release/*)",
+            "GitHub Flow (branches: main, feature/*)",
+            "Trunk-Based (somente main)"
+        ]
+    ).ask()
+
+    # 4. Número de fases
+    num_fases = questionary.text(
+        "Quantas fases você espera no desenvolvimento?",
+        default="6"
+    ).ask()
+
+    # 5. Tamanho da equipe
+    team_size = questionary.text(
+        "Tamanho da equipe (número de desenvolvedores)?",
+        default="5"
+    ).ask()
+
+    # 6. Features opcionais
+    include_contributing = questionary.confirm(
+        "Gerar CONTRIBUTING.md (para projetos open-source)?",
+        default=False
+    ).ask()
+
+    include_ci_examples = questionary.confirm(
+        "Incluir exemplos de CI/CD (GitHub Actions)?",
+        default=True
+    ).ask()
+
+    # 7. Linguagem de documentação
+    doc_language = questionary.select(
+        "Idioma da documentação?",
+        choices=["Português (PT-BR)", "English (EN)", "Español (ES)"]
+    ).ask()
+
+    # 8. Nível de detalhe
+    detail_level = questionary.select(
+        "Nível de detalhe dos documentos?",
+        choices=[
+            "Mínimo (roadmap básico, checklist simples)",
+            "Padrão (completo, recomendado)",
+            "Máximo (tudo + exemplos + diagramas)"
+        ]
+    ).ask()
+
+    return DocConfig(
+        project_type=tipo_projeto,
+        project_name=nome_projeto,
+        git_workflow=git_workflow,
+        num_phases=int(num_fases),
+        team_size=int(team_size),
+        include_contributing=include_contributing,
+        include_ci_examples=include_ci_examples,
+        doc_language=doc_language,
+        detail_level=detail_level
+    )
 from rich.panel import Panel
 from pathlib import Path
 import sys
@@ -32,7 +131,10 @@ def main(project_path, init, add_docs, regen, yes):
         # Placeholder for the new auto-documentation logic
         if init:
             console.print(Panel("[bold yellow]Modo --init: Iniciando configuração interativa...[/bold yellow]"))
-            # Aqui virá a lógica para chamar o questionary e o GeradorDocs
+            doc_config = coletar_config_interativa()
+            console.print("\n[bold green]Configuração coletada:[/bold green]")
+            console.print(doc_config.dict())
+            # Aqui virá a lógica para chamar o GeradorDocs com a config
         
         if add_docs:
             console.print(Panel("[bold yellow]Modo --add-docs: Adicionando documentação...[/bold yellow]"))
