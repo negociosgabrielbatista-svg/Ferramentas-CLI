@@ -55,6 +55,10 @@
 
 ## PROTOCOLO DE INICIALIZACAO
 
+### ⚠️ MANDATO CRÍTICO: PRIORIDADE MÁXIMA PARA INTEGRAÇÃO E DIÁLOGO ENTRE AGENTES
+
+**REGRA OBRIGATÓRIA:** SEMPRE que iniciar uma nova janela de contexto, o sistema de integração e diálogo entre Claude e Gemini (handoffs e threads de diálogo) deve ser a **prioridade máxima** para garantir um protocolo de inicialização funcional e a continuidade do trabalho.
+
 ### SEMPRE EXECUTAR AO INICIAR SESSAO
 
 #### 1. Verificar Handoffs de Claude
