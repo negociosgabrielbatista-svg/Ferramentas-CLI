@@ -297,6 +297,76 @@ mv .ai-workspace/handoffs/to_claude_*.md .ai-workspace/handoffs/completed/
 
 ---
 
+## 🔐 CONFIGURAÇÃO GIT/SSH (CRÍTICO)
+
+### ⚠️ ATENÇÃO: Git Push Requer SSH Configurado
+
+**PROBLEMA IDENTIFICADO (2025-10-10):** Git push falha com timeout se SSH não estiver configurado.
+
+### Protocolo Obrigatório para Git Operations:
+
+#### 1. SEMPRE Verificar SSH Antes de Push:
+```bash
+# Testar conexão SSH
+ssh -T git@github.com
+
+# Se retornar "Permission denied (publickey)" → SSH não configurado
+# Se retornar "Hi USERNAME! You've successfully authenticated" → SSH OK
+```
+
+#### 2. Se SSH Não Estiver Configurado:
+
+**Opção A: Criar Chave SSH (Recomendado)**
+```bash
+# Gerar chave SSH
+ssh-keygen -t ed25519 -C "email@example.com" -f ~/.ssh/id_ed25519 -N ""
+
+# Exibir chave pública
+cat ~/.ssh/id_ed25519.pub
+
+# Usuário deve adicionar em: https://github.com/settings/keys
+# Título: "AI DevTools PC"
+# Cole a chave inteira (ssh-ed25519 AAAA...)
+```
+
+**Opção B: Usar HTTPS (Alternativa)**
+```bash
+# Mudar remote para HTTPS
+git remote set-url origin https://github.com/USERNAME/REPO.git
+
+# Push vai pedir Personal Access Token
+# Token gerado em: https://github.com/settings/tokens
+```
+
+#### 3. Protocolo para Claude Code:
+
+**ANTES de qualquer `git push`:**
+1. ✅ Executar `ssh -T git@github.com` para validar
+2. ✅ Se falhar, informar usuário ANTES de tentar push
+3. ✅ Aguardar confirmação de SSH configurado
+4. ✅ Então executar push com timeout maior (120s)
+
+**NUNCA:**
+- ❌ Assumir que SSH está configurado
+- ❌ Fazer push sem validar conexão primeiro
+- ❌ Usar timeout curto (mínimo 60s)
+
+#### 4. Instruções para Gemini:
+
+**Se Gemini precisar fazer Git Push:**
+1. Verificar SSH primeiro: `ssh -T git@github.com`
+2. Se falhar, criar handoff para Claude configurar SSH
+3. Se OK, executar push com timeout 120s
+4. Documentar resultado no handoff de retorno
+
+**Chave SSH já configurada (2025-10-10):**
+- ✅ Chave ED25519 criada em `~/.ssh/id_ed25519`
+- ✅ Adicionada ao GitHub do usuário
+- ✅ Testada e funcionando
+- ✅ Remote: `git@github.com:negociosgabrielbatista-svg/Ferramentas-CLI.git`
+
+---
+
 ## 🛡️ PROTOCOLO ANTI-ALUCINAÇÃO
 
 ### Etiquetagem Obrigatória:

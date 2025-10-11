@@ -949,6 +949,91 @@ Se um erro persistir após múltiplas tentativas de correção, o problema será
 
 ---
 
+## 🔐 CONFIGURAÇÃO GIT/SSH (CRÍTICO PARA GEMINI)
+
+### ⚠️ ATENÇÃO: Git Push Requer SSH Configurado
+
+**PROBLEMA IDENTIFICADO (2025-10-10):** Git push falha com timeout se SSH não estiver configurado.
+
+### Protocolo Obrigatório para Git Operations:
+
+#### 1. SEMPRE Verificar SSH Antes de Push:
+```bash
+# Testar conexão SSH
+ssh -T git@github.com
+
+# Se retornar "Permission denied (publickey)" → SSH não configurado
+# Se retornar "Hi USERNAME! You've successfully authenticated" → SSH OK
+```
+
+#### 2. Se SSH Não Estiver Configurado:
+
+**Criar Handoff para Claude Configurar:**
+```bash
+# Gemini NÃO deve configurar SSH diretamente
+# Crie handoff solicitando configuração:
+
+cat > .ai-workspace/handoffs/to_claude_$(date +%Y%m%d_%H%M%S)_ssh.md << 'EOF'
+# HANDOFF: GEMINI → CLAUDE
+
+**Prioridade:** HIGH
+**Motivo:** Git push falhando por falta de SSH
+
+## PROBLEMA
+Tentei fazer git push mas recebi "Permission denied (publickey)"
+
+## AÇÃO SOLICITADA
+1. Configurar chave SSH com: ssh-keygen -t ed25519
+2. Adicionar chave ao GitHub (https://github.com/settings/keys)
+3. Testar com: ssh -T git@github.com
+4. Fazer push dos commits pendentes
+
+## CONTEXTO
+Branch: [NOME_DA_BRANCH]
+Commits pendentes: [LISTAR_COMMITS]
+
+## APÓS CONFIGURAÇÃO
+Me avise quando SSH estiver funcionando para eu continuar trabalho.
+EOF
+```
+
+#### 3. Protocolo para Gemini:
+
+**ANTES de qualquer `git push`:**
+1. ✅ Executar `ssh -T git@github.com` para validar
+2. ✅ Se falhar, criar handoff para Claude (não tentar configurar)
+3. ✅ Se OK, executar push com timeout maior (120s)
+4. ✅ Documentar resultado no handoff de retorno
+
+**NUNCA:**
+- ❌ Assumir que SSH está configurado
+- ❌ Tentar configurar SSH manualmente (deixar para Claude)
+- ❌ Fazer push sem validar conexão primeiro
+- ❌ Usar timeout curto (mínimo 60s)
+
+**Chave SSH já configurada (2025-10-10):**
+- ✅ Chave ED25519 criada em `~/.ssh/id_ed25519`
+- ✅ Adicionada ao GitHub do usuário por Claude
+- ✅ Testada e funcionando
+- ✅ Remote: `git@github.com:negociosgabrielbatista-svg/Ferramentas-CLI.git`
+
+### Comandos Git Seguros para Gemini:
+
+```bash
+# Sempre seguro (não precisa SSH)
+git status
+git log
+git diff
+git branch
+git checkout -b nova-branch
+
+# Requer verificação SSH primeiro
+git push origin branch-name  # ⚠️ VERIFICAR SSH ANTES!
+git pull origin branch-name  # ⚠️ VERIFICAR SSH ANTES!
+```
+
+---
+
 ## TROUBLESHOOTING COMUM
 
 ### Problema: Import Error
