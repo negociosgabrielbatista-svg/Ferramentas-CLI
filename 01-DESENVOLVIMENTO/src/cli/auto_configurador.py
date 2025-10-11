@@ -16,13 +16,39 @@ from cli.apresentador_proposta import ApresentadorProposta
 from core.executor_reorganizacao import ExecutorReorganizacao
 from core.gerador_claude import GeradorClaude
 from core.gerador_gemini import GeradorGemini
+from core.gerador_docs import GeradorDocs
 
 @click.command()
-@click.argument('project_path', type=click.Path(exists=True, file_okay=False, resolve_path=True))
+@click.argument('project_path', type=click.Path(exists=True, file_okay=False, resolve_path=True), required=False)
+@click.option('--init', is_flag=True, help='Inicializa um novo projeto com a estrutura de documentação V2.')
+@click.option('--add-docs', is_flag=True, help='Adiciona a estrutura de documentação a um projeto existente.')
+@click.option('--regen', is_flag=True, help='Regenera a documentação existente com base nas configurações atuais.')
 @click.option('--yes', is_flag=True, help='Pular a confirmação e aplicar as mudanças automaticamente.')
-def main(project_path, yes):
+def main(project_path, init, add_docs, regen, yes):
     """Analisa, propõe e gera configurações de IA para um projeto existente."""
     console = Console()
+
+    if init or add_docs or regen:
+        # Placeholder for the new auto-documentation logic
+        if init:
+            console.print(Panel("[bold yellow]Modo --init: Iniciando configuração interativa...[/bold yellow]"))
+            # Aqui virá a lógica para chamar o questionary e o GeradorDocs
+        
+        if add_docs:
+            console.print(Panel("[bold yellow]Modo --add-docs: Adicionando documentação...[/bold yellow]"))
+
+        if regen:
+            console.print(Panel("[bold yellow]Modo --regen: Regenerando documentação...[/bold yellow]"))
+        
+        # Por enquanto, apenas imprimimos a mensagem e saímos.
+        # A implementação completa virá nos próximos passos.
+        return
+
+    # O código original continua aqui se nenhuma das novas flags for usada
+    if not project_path:
+        console.print("[bold red]Erro: O argumento PROJECT_PATH é obrigatório se nenhuma flag como --init for usada.[/bold red]")
+        return
+        
     base_path = Path(project_path)
 
     console.print(Panel(f"[bold cyan]Iniciando AI DevTools Auto-Configurator para:[/] {project_path}", expand=False))
