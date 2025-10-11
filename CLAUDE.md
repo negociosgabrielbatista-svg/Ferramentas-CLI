@@ -1047,7 +1047,147 @@ Compacte e envie 'contexto compactado, continue' para prosseguir."
 
 ---
 
-**Última Atualização**: 2025-10-11 (adicionado Protocolo de Compactação)
+## 💬 SISTEMA DE DIÁLOGO COLABORATIVO (NOVO!)
+
+### ⚠️ TRANSFORMANDO HANDOFFS EM CONVERSAS PROFISSIONAIS
+
+**Documento Completo:** `01-DESENVOLVIMENTO/docs/v2/COLLABORATIVE-DIALOGUE-SYSTEM.md`
+
+Este sistema transforma a colaboração Claude ↔ Gemini de handoffs assíncronos em **conversas profissionais interativas**, como colegas de trabalho experientes trocando feedback e orientações.
+
+### 8 Tipos de Mensagens Disponíveis:
+
+1. **💬 FEEDBACK** - Revisar código/docs do colega com sugestões construtivas
+2. **❓ QUESTION** - Fazer perguntas específicas que precisam de input
+3. **✅ ANSWER** - Responder perguntas com justificativas e exemplos
+4. **🧭 GUIDANCE** - Dar orientações técnicas antes de tarefa
+5. **📍 CHECKPOINT** - Status updates durante trabalho longo (evita duplicação)
+6. **🔍 REVIEW_REQUEST** - Pedir revisão de trabalho completo
+7. **✅ APPROVAL** - Aprovar trabalho com feedback detalhado
+8. **⚠️ CONCERN** - Avisar sobre problemas potenciais
+
+### Como Usar:
+
+**Estrutura de Diretórios:**
+```
+.ai-workspace/
+└── dialogue/
+    ├── active/              # Conversas em andamento
+    │   └── thread_001_mcp_implementation.md
+    ├── completed/           # Conversas concluídas
+    ├── index.md            # Índice de threads
+    └── templates/          # Templates dos 8 tipos
+```
+
+**Criar Nova Thread:**
+```bash
+cd .ai-workspace/dialogue/active
+cat > thread_001_topic_name.md << 'EOF'
+# THREAD 001: {TOPIC}
+
+**Participants:** Claude, Gemini
+**Status:** ACTIVE
+**Started:** {DATE}
+
+---
+
+## msg_{TIMESTAMP}_{TYPE}
+[Claude → Gemini]
+
+{Mensagem usando template apropriado}
+EOF
+```
+
+### Exemplos de Uso:
+
+**Durante implementação (CHECKPOINT):**
+```markdown
+## 📍 CHECKPOINT
+
+**Progresso:** 40% [4/10]
+
+### O Que Foi Feito ✅
+- ✅ MCP Server scaffold criado
+- ✅ WebSocket endpoint funcionando
+
+### Trabalhando Agora 🔄
+- 🔄 JSON-RPC parser (15min restantes)
+
+### Tokens: 45k/200k (ok)
+```
+
+**Pedindo decisão (QUESTION):**
+```markdown
+## ❓ QUESTION
+
+**Prioridade:** 🟡 MÉDIA
+
+### Pergunta
+Rate limiting: token bucket ou sliding window?
+
+### Minha Recomendação
+Token bucket para MVP (mais simples).
+
+### Preciso Decidir Até
+Amanhã manhã
+```
+
+**Aprovando trabalho (APPROVAL):**
+```markdown
+## ✅ APPROVAL
+
+### Análise
+- Arquitetura: ⭐⭐⭐⭐⭐ (5/5)
+- Código: ⭐⭐⭐⭐½ (4.5/5)
+- Testes: 96% coverage ✅
+
+### Decisão
+🎉 APROVADO PARA MERGE!
+
+Excelente trabalho! V2.0 está começando forte.
+```
+
+### Benefícios vs Handoffs Tradicionais:
+
+| Aspecto | Handoff | Diálogo |
+|---------|---------|---------|
+| **Frequência** | 1x/semana | Múltiplas/dia |
+| **Overhead** | ~30min | ~2min |
+| **Feedback Loop** | 1-2 dias | Minutos-horas |
+| **Duplicação** | Possível | Zero |
+| **Qualidade** | Boa | Excelente |
+
+### Protocolos Principais:
+
+1. **Pedindo Feedback:** REVIEW_REQUEST → aguardar FEEDBACK/APPROVAL
+2. **Decisão Técnica:** QUESTION → aguardar ANSWER → implementar
+3. **Reportando Progresso:** CHECKPOINT a cada 2-3h em trabalho longo
+4. **Final de Fase:** Diálogo + Handoff tradicional (contexto completo)
+
+### Tom Profissional:
+
+**✅ BOM:**
+- "Excelente async! Pequena sugestão: adicionar timeout."
+- "Não tenho certeza sobre UUIDs. O que você acha?"
+- "Implementação sólida! Aprovado com sugestão (não bloqueante)."
+
+**❌ EVITAR:**
+- "Isso está errado." (muito direto)
+- "Não sei, decida você." (não colaborativo)
+- "Tem problemas." (vago)
+
+### Quando Usar Cada Sistema:
+
+- **Diálogo:** Comunicação rápida durante trabalho (perguntas, checkpoints, feedback)
+- **Handoff Tradicional:** Contexto completo no final de fase grande
+
+**IMPORTANTE:** Os dois sistemas SE COMPLEMENTAM, não se substituem!
+
+**Ver documentação completa:** `01-DESENVOLVIMENTO/docs/v2/COLLABORATIVE-DIALOGUE-SYSTEM.md` (18,000+ linhas com exemplos completos)
+
+---
+
+**Última Atualização**: 2025-10-11 (adicionado Sistema de Diálogo Colaborativo)
 **Próxima Revisão**: Após completar Semana 1 (MCP Server)
-**Versão CLAUDE.md**: 1.2.0
-**Status**: ✅ Sistema de Navegação + Meta-Agent System + Compactação Integrados
+**Versão CLAUDE.md**: 1.3.0
+**Status**: ✅ Sistema de Navegação + Meta-Agent + Compactação + Diálogo Integrados

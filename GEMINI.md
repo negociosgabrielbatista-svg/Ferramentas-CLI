@@ -1773,7 +1773,176 @@ Compacte e envie 'contexto compactado, continue' para prosseguir."
 
 ---
 
-**Versao:** 2.0.0-planning
-**Ultima atualizacao:** 2025-10-11 (adicionado Protocolo de Compactação)
+## 💬 SISTEMA DE DIÁLOGO COLABORATIVO (NOVO!)
+
+### ⚠️ TRANSFORMANDO HANDOFFS EM CONVERSAS PROFISSIONAIS
+
+**Documento Completo:** `01-DESENVOLVIMENTO/docs/v2/COLLABORATIVE-DIALOGUE-SYSTEM.md`
+
+Este sistema transforma a colaboração Gemini ↔ Claude de handoffs assíncronos em **conversas profissionais interativas**, como colegas de trabalho experientes trocando feedback, orientações e análises.
+
+### 8 Tipos de Mensagens Disponíveis:
+
+1. **💬 FEEDBACK** - Revisar código/análise do colega com sugestões
+2. **❓ QUESTION** - Fazer perguntas específicas que precisam de input
+3. **✅ ANSWER** - Responder perguntas com dados e justificativas
+4. **🧭 GUIDANCE** - Dar orientações técnicas antes de tarefa
+5. **📍 CHECKPOINT** - Status updates durante trabalho longo (evita duplicação)
+6. **🔍 REVIEW_REQUEST** - Pedir revisão de análise/otimização
+7. **✅ APPROVAL** - Aprovar trabalho com métricas detalhadas
+8. **⚠️ CONCERN** - Avisar sobre problemas de performance/segurança
+
+### Como Usar:
+
+**Estrutura de Diretórios:**
+```
+.ai-workspace/
+└── dialogue/
+    ├── active/              # Conversas em andamento
+    │   └── thread_001_performance_optimization.md
+    ├── completed/           # Conversas concluídas
+    ├── index.md            # Índice de threads
+    └── templates/          # Templates dos 8 tipos
+```
+
+**Criar Nova Thread:**
+```bash
+cd .ai-workspace/dialogue/active
+cat > thread_001_topic_name.md << 'EOF'
+# THREAD 001: {TOPIC}
+
+**Participants:** Claude, Gemini
+**Status:** ACTIVE
+**Started:** {DATE}
+
+---
+
+## msg_{TIMESTAMP}_{TYPE}
+[Gemini → Claude]
+
+{Mensagem usando template apropriado}
+EOF
+```
+
+### Exemplos de Uso para Gemini:
+
+**Durante análise (CHECKPOINT):**
+```markdown
+## 📍 CHECKPOINT
+
+**Progresso:** 60% [análise completa]
+
+### O Que Foi Analisado ✅
+- ✅ Profiling CPU: função X usa 60% tempo
+- ✅ Memory tracking: 150MB baseline
+
+### Analisando Agora 🔄
+- 🔄 Identificando gargalos específicos (10min)
+
+### Métricas
+- Tempo atual: 2.5s
+- Target: <1s
+```
+
+**Reportando análise (FEEDBACK):**
+```markdown
+## 💬 FEEDBACK
+
+**Ref:** Implementação do MCP Server
+
+### O Que Analisei
+Profiling de performance do WebSocket handler.
+
+### Métricas Medidas 📊
+- Tempo médio: 4.8s (target <5s ✅)
+- Pico de memória: 180MB
+- Chamadas/segundo: 42
+
+### Gargalos Identificados 🚧
+1. JSON parsing: 55% do tempo
+   - Usa json.loads() em cada mensagem
+   - **Sugestão:** Cache de schemas Pydantic
+
+### Código Otimizado
+```python
+# ANTES (lento)
+data = json.loads(message)
+
+# DEPOIS (3x mais rápido)
+from functools import lru_cache
+
+@lru_cache(maxsize=100)
+def parse_message(msg_hash):
+    return pydantic_model.parse_raw(msg_hash)
+```
+
+### Impacto Estimado
+- Tempo: 4.8s → 1.6s (67% melhora)
+- Memória: 180MB → 120MB (33% redução)
+```
+
+**Aprovando otimização (APPROVAL):**
+```markdown
+## ✅ APPROVAL
+
+### Análise de Performance
+**[MEDIDO]** Otimizações implementadas por Claude:
+- ✅ WebSocket pooling funcionando
+- ✅ JSON parsing com cache
+- ✅ Memory leaks corrigidos
+
+### Benchmarks Finais
+- Tempo: 1.4s (target <5s ✅ - 72% melhor!)
+- Memória: 95MB (target <200MB ✅)
+- Throughput: 150 req/s (3.5x melhoria)
+
+### Decisão
+🎉 APROVADO - Performance excepcional!
+
+Pode mergear para develop.
+```
+
+### Benefícios para Gemini:
+
+| Aspecto | Handoff | Diálogo |
+|---------|---------|---------|
+| **Frequência** | Final de tarefa | Durante análise |
+| **Overhead** | ~30min relatório | ~5min mensagem |
+| **Feedback** | 1-2 dias | Minutos |
+| **Métricas** | Final apenas | Contínuas |
+| **Colaboração** | Assíncrona | Interativa |
+
+### Protocolos Principais para Gemini:
+
+1. **Reportando Análise:** CHECKPOINT durante → FEEDBACK no final → aguardar ANSWER de Claude
+2. **Pedindo Decisão:** QUESTION com dados → aguardar ANSWER → continuar otimização
+3. **Reportando Descoberta:** CONCERN se encontrar problema crítico
+4. **Aprovando Implementação:** APPROVAL com benchmarks após Claude implementar
+
+### Tom Profissional (Gemini):
+
+**✅ BOM:**
+- "**[MEDIDO]** Gargalo em linha 42: loop usa 60% do tempo. Sugestão: list comprehension."
+- "**[ESTIMADO]** Com essa otimização, tempo reduzirá de 2.5s para 0.8s (baseado em benchmark similar)."
+- "Excelente implementação! Benchmarks confirmam 3x melhoria. Aprovado!"
+
+**❌ EVITAR:**
+- "Está lento." (sem métricas)
+- "Otimize isso." (sem dados específicos)
+- "Acho que tem problema." (sem evidência)
+
+### Quando Usar Cada Sistema:
+
+- **Diálogo:** Comunicação rápida durante análise (métricas, checkpoints, feedback)
+- **Handoff Tradicional:** Relatório completo no final de análise grande (contexto completo, todos os dados)
+
+**IMPORTANTE:** Os dois sistemas SE COMPLEMENTAM!
+
+**Ver documentação completa:** `01-DESENVOLVIMENTO/docs/v2/COLLABORATIVE-DIALOGUE-SYSTEM.md` (exemplos completos de uso para Gemini)
+
+---
+
+**Versao:** 2.0.1-planning
+**Ultima atualizacao:** 2025-10-11 (adicionado Sistema de Diálogo Colaborativo)
 **Proximo marco:** V2.0 Professional (8 semanas, 320h)
-**Status:** V1.0 COMPLETO ✅ | V2.0 PLANEJAMENTO COMPLETO ✅ | META-AGENT + COMPACTAÇÃO ✅
+**Status:** V1.0 COMPLETO ✅ | V2.0 PLANEJAMENTO COMPLETO ✅ | META-AGENT + COMPACTAÇÃO + DIÁLOGO ✅

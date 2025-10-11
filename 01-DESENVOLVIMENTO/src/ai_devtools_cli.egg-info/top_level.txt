@@ -1,1 +1,6 @@
-dis
+analytics
+doc_intelligence
+learning
+mcp
+memory
+search

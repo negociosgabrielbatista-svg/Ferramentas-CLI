@@ -5,5 +5,10 @@ src/ai_devtools_cli.egg-info/dependency_links.txt
 src/ai_devtools_cli.egg-info/entry_points.txt
 src/ai_devtools_cli.egg-info/requires.txt
 src/ai_devtools_cli.egg-info/top_level.txt
-src/dis/__init__.py
-src/dis/dis_integration.py
+src/analytics/__init__.py
+src/doc_intelligence/__init__.py
+src/doc_intelligence/dis_integration.py
+src/learning/__init__.py
+src/mcp/__init__.py
+src/memory/__init__.py
+src/search/__init__.py
