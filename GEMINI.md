@@ -72,13 +72,24 @@ ls .ai-workspace/handoffs/to_gemini_*.md 2>/dev/null || echo "Sem handoffs"
 #### 1.1. Garantir Comandos CLI (NOVO)
 ```bash
 # Garante que os entry points (ai-config, ai-config-core) estao instalados
-pip install -e .
+# Use o pip do ambiente virtual e o diretório correto do projeto
+# Se estiver no Windows, o caminho pode ser 'venv\Scripts\pip.exe'
+# Se estiver em Linux/macOS, pode ser 'venv/bin/pip'
+# O comando deve ser executado a partir do diretório '01-DESENVOLVIMENTO'
+c:\Users\gabri\Desktop\AI_DevTools_CLI_V2\01-DESENVOLVIMENTO\venv\Scripts\pip.exe install -e . --directory C:\Users\gabri\Desktop\AI_DevTools_CLI_V2\01-DESENVOLVIMENTO
 ```
+**Nota:** Se o comando acima falhar, verifique se o caminho para o `pip.exe` está correto para o seu ambiente e se o diretório `01-DESENVOLVIMENTO` contém `setup.py` ou `pyproject.toml`.
 
 #### 2. Ler Ultimas Sessoes
-```bash
-# Ver o que foi feito recentemente
-ls -t .ai-workspace/sessions/*.md | head -5
+```python
+# Ver o que foi feito recentemente (usando glob e Python para compatibilidade cross-platform)
+import glob
+import os
+
+session_files = glob.glob('.ai-workspace/sessions/*.md')
+session_files.sort(key=os.path.getmtime, reverse=True)
+for f in session_files[:5]:
+    print(f)
 
 # Entender:
 # - Decisoes arquiteturais
@@ -88,6 +99,24 @@ ls -t .ai-workspace/sessions/*.md | head -5
 
 #### 2.1. Continuar de Onde Parou
 - **Revisar logs de sessão e handoffs:** Antes de iniciar qualquer tarefa, sempre revise os logs das sessões anteriores (`.ai-workspace/sessions/`) e os handoffs pendentes (`.ai-workspace/handoffs/to_gemini_*.md`) para garantir a continuidade do trabalho e evitar retrabalho.
+
+#### 2.2. Verificar Threads de Diálogo Ativas (NOVO)
+```python
+# Verificar se há threads de diálogo ativas com Claude (usando glob e Python para compatibilidade cross-platform)
+import glob
+
+dialogue_threads = glob.glob('.ai-workspace/dialogue/active/*.md')
+if dialogue_threads:
+    print("Threads de diálogo ativas encontradas:")
+    for thread in dialogue_threads:
+        print(f"- {thread}")
+    print("Se existir thread:")
+    print("# - Ler o contexto da thread")
+    print("# - Entender as últimas mensagens e o status")
+    print("# - Priorizar a continuação do diálogo, se aplicável")
+else:
+    print("Sem threads de diálogo ativas")
+```
 
 #### 3. Auto-Avaliacao (Score 0-100)
 
