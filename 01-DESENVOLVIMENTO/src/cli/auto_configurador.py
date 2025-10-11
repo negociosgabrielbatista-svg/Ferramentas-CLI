@@ -189,6 +189,9 @@ def main(project_path, init, add_docs, regen, yes):
             analisador = AnalisadorProjeto(project_path)
             analise_result = analisador.analisar()
         console.print("[green](+)[/green] Análise concluída.")
+        import json
+        # Escrever analise_result para um arquivo temporário para depuração em testes
+        (base_path / ".analise_result.json").write_text(json.dumps(analise_result), encoding="utf-8")
     except Exception as e:
         console.print(f"[bold red]Erro durante a análise do projeto: {e}[/bold red]")
         return
