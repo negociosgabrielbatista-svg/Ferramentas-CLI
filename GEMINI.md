@@ -1085,6 +1085,7 @@ Isso garante que, em caso de falha do sistema, o trabalho possa ser retomado do 
 Se um erro persistir após múltiplas tentativas de correção, o problema será escalonado:
 - Um handoff detalhado será criado, explicando as tentativas de correção e a natureza persistente do erro.
 - Os agentes especialistas relevantes (conforme `01-DESENVOLVIMENTO/plans/DELEGACAO-AGENTES.md`) serão invocados para uma análise mais profunda.
+- **Diretriz Adicional:** Em caso de erros persistentes ou complexos, **sempre considere e invoque os agentes mais sugestivos** para auxiliar na resolução, como o `autonomous-dev-system-architect`, `agent-backend-developer`, ou `agent-devops-engineer`, conforme a natureza do problema. A experiência demonstrou que a colaboração com esses especialistas acelera a resolução e garante profissionalismo.
 
 ---
 
