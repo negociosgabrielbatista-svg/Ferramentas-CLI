@@ -136,7 +136,10 @@ def main(project_path, init, add_docs, regen, yes):
                 console.print("\n[bold green]Configuração coletada:[/bold green]")
                 console.print(str(doc_config.model_dump()))
 
-                template_path = Path(__file__).parent.parent / "templates" / "docs"
+                # Template path está na raiz de 01-DESENVOLVIMENTO/templates/docs
+                # __file__ está em 01-DESENVOLVIMENTO/src/cli/auto_configurador.py
+                # parent.parent.parent vai para 01-DESENVOLVIMENTO
+                template_path = Path(__file__).parent.parent.parent / "templates" / "docs"
                 gerador = GeradorDocs(doc_config.model_dump(), template_path)
 
                 with console.status("[bold green]Gerando documentos...[/bold green]"):
