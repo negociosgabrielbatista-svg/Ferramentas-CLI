@@ -22,7 +22,7 @@ class GeradorDocs:
             template_path (Path): Caminho para o diretório de templates.
         """
         self.config = config
-        self.env = Environment(loader=FileSystemLoader(template_path), trim_blocks=True, lstrip_blocks=True)
+        self.env = Environment(loader=FileSystemLoader(template_path, encoding='utf-8'), trim_blocks=True, lstrip_blocks=True)
 
     def _render_template(self, template_name: str) -> str:
         """Renderiza um template com a configuração fornecida."""
