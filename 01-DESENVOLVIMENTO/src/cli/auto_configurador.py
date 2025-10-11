@@ -134,10 +134,10 @@ def main(project_path, init, add_docs, regen, yes):
             try:
                 doc_config = coletar_config_interativa()
                 console.print("\n[bold green]Configuração coletada:[/bold green]")
-                console.print(str(doc_config.dict()))
+                console.print(str(doc_config.model_dump()))
 
                 template_path = Path(__file__).parent.parent / "templates" / "docs"
-                gerador = GeradorDocs(doc_config.dict(), template_path)
+                gerador = GeradorDocs(doc_config.model_dump(), template_path)
 
                 with console.status("[bold green]Gerando documentos...[/bold green]"):
                     documentos = gerador.gerar_todos()
