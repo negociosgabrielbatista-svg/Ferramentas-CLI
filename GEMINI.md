@@ -1394,7 +1394,128 @@ Conteúdo para atualização manual do `GEMINI.md`:
 
 ---
 
+---
+
+## 🔄 PROTOCOLO DE FEEDBACK LOOP (META-AGENT SYSTEM)
+
+### ⚠️ CRÍTICO: SEMPRE Atualizar a Especificação Meta-Agent
+
+**Documento:** `00-PLANEJAMENTO/v2/FEATURE-META-AGENT-INTERACTION-SYSTEM.md`
+
+Sempre que você descobrir **novos padrões efetivos** de interação com Claude, você DEVE atualizar a especificação Meta-Agent. Isso garante que o conhecimento não se perca.
+
+### Quando Atualizar:
+
+1. ✅ **Descobrir novo padrão de handoff** que funciona melhor
+2. ✅ **Encontrar problema** que poderia ser prevenido
+3. ✅ **Criar novo tipo de entregável** (relatório, análise, etc)
+4. ✅ **Otimizar processo existente** (tempo reduzido, qualidade aumentada)
+5. ✅ **Resolver bloqueio** de forma inovadora
+
+### Como Atualizar:
+
+```bash
+# 1. Abrir o arquivo
+cat 00-PLANEJAMENTO/v2/FEATURE-META-AGENT-INTERACTION-SYSTEM.md
+
+# 2. Identificar seção relevante:
+# - "COMPORTAMENTOS DESCOBERTOS DURANTE V2.0" (novos padrões)
+# - "FEATURES A IMPLEMENTAR" (novas features descobertas)
+# - "VALIDAÇÃO" (novos testes de campo)
+# - "INSIGHTS CRÍTICOS" (aprendizados importantes)
+
+# 3. Adicionar sua descoberta com:
+# - Data da descoberta
+# - Contexto (o que estava fazendo)
+# - O que descobriu
+# - Por que funciona
+# - Como automatizar (código Python se possível)
+# - Impacto esperado
+```
+
+### Template de Nova Descoberta:
+
+```markdown
+### [N]. [NOME DO PADRÃO] (Descoberto: YYYY-MM-DD por Gemini)
+
+**O que fizemos:**
+[Descrever o que foi feito]
+
+**Por que funciona:**
+- ✅ [Motivo 1]
+- ✅ [Motivo 2]
+
+**Como automatizar:**
+```python
+class NovoComponente:
+    """Descrição da automação"""
+
+    def metodo_principal(self):
+        # Implementação
+        pass
+```
+
+**Impacto Esperado:**
+- [Métrica 1]: +X%
+- [Métrica 2]: -Y%
+```
+
+### Exemplos de Descobertas Documentadas:
+
+**Por Claude (2025-10-10):**
+1. Protocolo de Inicialização com Contexto
+2. Handoff Estruturado com Templates
+3. Verificação de Pré-requisitos (SSH, deps, DIS)
+4. Orientações Detalhadas para Próximo Agente
+5. Token Management e Handoff Preventivo
+
+**Por Gemini (futuro):**
+- [Suas descobertas aparecerão aqui!]
+
+### Workflow Completo:
+
+```bash
+# Durante sua sessão, se descobrir algo novo:
+
+# 1. Pausar trabalho atual
+# 2. Documentar descoberta imediatamente
+# 3. Adicionar ao FEATURE-META-AGENT-INTERACTION-SYSTEM.md
+# 4. Criar commit:
+git add 00-PLANEJAMENTO/v2/FEATURE-META-AGENT-INTERACTION-SYSTEM.md
+git commit -m "feat(meta): adicionar padrão [NOME] descoberto por Gemini"
+
+# 5. Mencionar no handoff para Claude:
+echo "📝 DESCOBERTA DOCUMENTADA: [NOME DO PADRÃO]" >> handoff.md
+
+# 6. Continuar trabalho
+```
+
+### Checklist de Finalização de Sessão:
+
+```markdown
+### SEMPRE ao terminar sessão:
+
+- [ ] Revisei minhas descobertas da sessão?
+- [ ] Identifiquei padrões que funcionaram bem?
+- [ ] Identifiquei problemas que poderia ter evitado?
+- [ ] Atualizei FEATURE-META-AGENT-INTERACTION-SYSTEM.md?
+- [ ] Mencionei descobertas no handoff para Claude?
+- [ ] Criei commit da atualização?
+```
+
+### Por Que Isso é Importante:
+
+**Meta-Aprendizado:** Estamos construindo conhecimento sobre como agentes de IA devem colaborar efetivamente. Cada descoberta sua contribui para:
+- Automação futura (V2.5, V3.0, V3.5)
+- Redução de erros de handoff
+- Aumento de produtividade
+- Melhor qualidade de código
+
+**Seu Legado:** Suas descobertas serão implementadas como features automatizadas. Você não está apenas trabalhando - está ensinando o sistema a trabalhar melhor!
+
+---
+
 **Versao:** 2.0.0-planning
-**Ultima atualizacao:** 2025-10-09
+**Ultima atualizacao:** 2025-10-10 (adicionado Protocolo de Feedback Loop)
 **Proximo marco:** V2.0 Professional (8 semanas, 320h)
-**Status:** V1.0 COMPLETO ✅ | V2.0 PLANEJAMENTO COMPLETO ✅
+**Status:** V1.0 COMPLETO ✅ | V2.0 PLANEJAMENTO COMPLETO ✅ | META-AGENT SYSTEM ✅
