@@ -488,6 +488,149 @@ python ../../02-RECURSOS/Contexto_Completo/data_intelligence_subsystem/dis_main.
 - 37.32 MB database
 ```
 
+### 📚 PROTOCOLO DE ACESSO A DOCUMENTAÇÃO EXTERNA
+
+**Prioridade de Consulta:**
+1. **PRIMEIRO:** Consultar DIS local (2,656 docs já indexados)
+2. **SEGUNDO:** Se não encontrar, baixar de repositório Git oficial
+3. **TERCEIRO:** Adicionar ao DIS para uso futuro
+
+#### Ferramentas Já Indexadas no DIS:
+- ✅ LlamaIndex (1,767 docs)
+- ✅ LangGraph (177 docs)
+- ✅ ChromaDB (152 docs)
+- ✅ Unstructured (156 docs)
+- ✅ Sentence Transformers (103 docs)
+- ✅ Pydantic (92 docs)
+- ✅ Gemini CLI (62 docs)
+- ✅ PyPDF2 (45 docs)
+- ✅ LangChain (39 docs)
+- ✅ Pandas (33 docs)
+- ✅ LangSmith (11 docs)
+- ✅ OpenAI SDK, Anthropic SDK, Google GenAI
+
+#### Protocolo para Nova Ferramenta:
+
+```bash
+# 1. SEMPRE verificar DIS primeiro
+cd 02-RECURSOS/Contexto_Completo/data_intelligence_subsystem
+python dis_main.py list | grep -i "nome_ferramenta"
+
+# 2. Se NÃO estiver indexada, baixar do Git
+
+# Exemplo: Baixar FastAPI docs (nova ferramenta V2.0)
+git clone --depth 1 https://github.com/tiangolo/fastapi.git fastapi_temp
+cp -r fastapi_temp/docs/ docs/fastapi_docs/
+rm -rf fastapi_temp
+
+# 3. Indexar no DIS
+python dis_main.py process \
+    --tool fastapi \
+    --source docs/fastapi_docs/ \
+    --version latest
+
+# 4. Verificar indexação
+python dis_main.py stats | grep -i fastapi
+
+# 5. Testar consulta
+python dis_main.py context "fastapi async endpoints best practices"
+```
+
+#### Repositórios Oficiais de Ferramentas V2.0:
+
+| Ferramenta | Repositório | Path de Docs |
+|------------|-------------|--------------|
+| **FastAPI** | https://github.com/tiangolo/fastapi | `/docs` |
+| **ChromaDB** | https://github.com/chroma-core/chroma | `/docs` |
+| **Sentence-Transformers** | https://github.com/UKPLab/sentence-transformers | `/docs` |
+| **Pydantic** | https://github.com/pydantic/pydantic | `/docs` |
+| **SQLAlchemy** | https://github.com/sqlalchemy/sqlalchemy | `/doc` |
+| **Pandas** | https://github.com/pandas-dev/pandas | `/doc/source` |
+| **scikit-learn** | https://github.com/scikit-learn/scikit-learn | `/doc` |
+
+#### Script Helper para Baixar e Indexar:
+
+```bash
+# scripts/download_and_index_docs.sh
+#!/bin/bash
+
+TOOL_NAME=$1
+REPO_URL=$2
+DOCS_PATH=$3
+
+if [ -z "$TOOL_NAME" ] || [ -z "$REPO_URL" ]; then
+    echo "Uso: $0 <tool_name> <repo_url> [docs_path]"
+    echo "Exemplo: $0 fastapi https://github.com/tiangolo/fastapi docs"
+    exit 1
+fi
+
+DOCS_PATH=${DOCS_PATH:-"docs"}
+
+echo "📥 Baixando $TOOL_NAME..."
+git clone --depth 1 $REPO_URL ${TOOL_NAME}_temp
+
+echo "📂 Copiando documentação..."
+mkdir -p docs/${TOOL_NAME}_docs
+cp -r ${TOOL_NAME}_temp/$DOCS_PATH/* docs/${TOOL_NAME}_docs/
+
+echo "🗑️ Limpando temporários..."
+rm -rf ${TOOL_NAME}_temp
+
+echo "📊 Indexando no DIS..."
+cd ../../02-RECURSOS/Contexto_Completo/data_intelligence_subsystem
+python dis_main.py process \
+    --tool $TOOL_NAME \
+    --source ../../../01-DESENVOLVIMENTO/docs/${TOOL_NAME}_docs/ \
+    --version latest
+
+echo "✅ Concluído! Testando consulta..."
+python dis_main.py context "$TOOL_NAME quickstart example"
+```
+
+**Uso do Script:**
+```bash
+chmod +x scripts/download_and_index_docs.sh
+./scripts/download_and_index_docs.sh fastapi https://github.com/tiangolo/fastapi docs
+```
+
+#### Quando Criar Handoff para Gemini:
+
+**Se precisar indexar muita documentação (> 1000 docs):**
+```markdown
+# HANDOFF: CLAUDE → GEMINI
+
+**Tarefa:** Baixar e indexar documentação do FastAPI
+
+**Motivo:** FastAPI terá ~800 documentos markdown, tarefa pesada de processamento
+
+**Instruções:**
+1. Clonar repositório: git clone --depth 1 https://github.com/tiangolo/fastapi
+2. Copiar docs para: docs/fastapi_docs/
+3. Indexar no DIS: python dis_main.py process --tool fastapi --source docs/fastapi_docs/
+4. Reportar estatísticas: total de docs, tempo de processamento, erros se houver
+
+**Critérios de Sucesso:**
+- DIS contém > 700 documentos FastAPI
+- Query test funciona: "fastapi async endpoints"
+- Sem erros críticos de indexação
+```
+
+#### Mantendo DIS Atualizado:
+
+```bash
+# Verificar versão atual de ferramenta no DIS
+python dis_main.py stats --tool fastapi
+
+# Baixar versão atualizada
+git clone --depth 1 --branch v0.110.0 https://github.com/tiangolo/fastapi
+
+# Re-indexar (forçar sobrescrita)
+python dis_main.py process --tool fastapi --source docs/fastapi_docs/ --force
+
+# Comparar antes vs depois
+python dis_main.py diff --tool fastapi --version-old latest --version-new v0.110.0
+```
+
 ### Estrutura de Pastas:
 ```
 AI_DevTools_CLI_V2/
@@ -757,7 +900,154 @@ echo "📝 DESCOBERTA DOCUMENTADA: [NOME DO PADRÃO]" >> handoff.md
 
 ---
 
-**Última Atualização**: 2025-10-10 (adicionado Protocolo de Feedback Loop)
+## 📦 PROTOCOLO DE COMPACTAÇÃO DE CONVERSA
+
+### ⚠️ CRÍTICO: Gerenciar Tokens para Manter Contexto Relevante
+
+**Objetivo:** Economizar tokens e priorizar contexto relevante para cada tarefa.
+
+### Quando Compactar:
+
+1. ✅ **Antes de iniciar nova fase/semana** - Contexto das fases anteriores não é necessário
+2. ✅ **Ao atingir 100k tokens** (50% do limite de 200k) - Prevenção
+3. ✅ **Ao mudar de contexto significativamente** - Ex: Mudar de MCP para Search
+4. ✅ **Antes de trabalho que requer muito contexto** - Ex: Análise de grande volume de código
+5. ✅ **Ao completar tarefa isolada** - Ex: Fix de bug específico concluído
+
+### Como Compactar:
+
+```bash
+# 1. ANTES de compactar: Criar checkpoint de estado
+
+# 1.1. Salvar estado atual (se necessário)
+git add .
+git commit -m "checkpoint: estado atual antes de compactação de contexto"
+git push origin develop
+
+# 1.2. Criar handoff se houver trabalho pendente
+# (Seguir protocolo de handoff padrão)
+
+# 2. Informar usuário:
+"📦 **RECOMENDAÇÃO**: Compacte a conversa agora para otimizar tokens.
+Uso atual: [X]k/200k tokens ([Y]%)
+
+Após compactar, envie 'contexto compactado, continue' para que eu retome o trabalho."
+
+# 3. USUÁRIO compacta a conversa no Claude Code/Gemini
+
+# 4. APÓS compactação: Recarregar contexto essencial
+
+# 4.1. Verificar handoffs pendentes
+ls .ai-workspace/handoffs/to_claude_*.md
+
+# 4.2. Ler sistema de navegação
+cat 01-DESENVOLVIMENTO/plans/README.md
+
+# 4.3. Identificar fase/semana atual
+cat 00-PLANEJAMENTO/v2/MAPA-EXECUCAO-V2.md | grep "Status: ⏳"
+
+# 4.4. Continuar trabalho de onde parou
+```
+
+### Mensagem Padrão para Usuário:
+
+```markdown
+📦 **OTIMIZAÇÃO DE TOKENS RECOMENDADA**
+
+**Uso Atual:** [X]k/200k tokens ([Y]%)
+
+**Motivo:** [Atingimos 50% do limite / Mudança de contexto / Iniciando nova fase]
+
+**Ação Recomendada:**
+1. Compacte a conversa agora usando o botão "Compact" do Claude Code
+2. Após compactar, envie: "contexto compactado, continue"
+3. Eu recarregarei o contexto essencial e continuarei o trabalho
+
+**Contexto que será mantido:**
+- ✅ Handoffs pendentes (lidos automaticamente)
+- ✅ Sistema de navegação (MAPA, ROADMAP)
+- ✅ Estado do Git (branch, commits)
+- ✅ Arquivos de configuração (CLAUDE.md, GEMINI.md)
+
+**Contexto que será liberado:**
+- ❌ Discussões detalhadas de tarefas anteriores
+- ❌ Código já commitado
+- ❌ Outputs de comandos antigos
+```
+
+### Exemplo de Uso:
+
+**Cenário 1: Mudança de Fase**
+```bash
+# Claude detecta que Semana 1 (MCP) foi concluída e vai iniciar Semana 2 (Search)
+
+"✅ Semana 1 (MCP Server) concluída!
+
+📦 Antes de iniciar Semana 2 (Semantic Search), recomendo compactar a conversa:
+- Uso atual: 95k/200k tokens (47%)
+- Liberaremos ~70k tokens de contexto do MCP
+- Manteremos apenas contexto essencial
+
+Compacte e envie 'contexto compactado, continue Semana 2'."
+```
+
+**Cenário 2: Atingir Threshold**
+```bash
+# Claude detecta 100k tokens
+
+"⚠️ **ALERTA DE TOKENS:** 102k/200k (51%)
+
+📦 Recomendo compactar agora antes de continuar:
+- Evita risco de atingir limite (150k = handoff obrigatório)
+- Mantém performance ideal
+
+Compacte e envie 'contexto compactado, continue' para prosseguir."
+```
+
+### Protocolo para Gemini:
+
+**GEMINI deve seguir o mesmo protocolo:**
+1. Monitorar tokens continuamente
+2. Recomendar compactação nos mesmos cenários
+3. Após compactação, recarregar contexto essencial
+4. Documentar compactação no handoff de retorno
+
+### Checklist de Compactação:
+
+```markdown
+### ANTES de recomendar compactação:
+- [ ] Verificar uso de tokens (se > 50% OU mudança de contexto)
+- [ ] Salvar estado atual (commit se necessário)
+- [ ] Criar handoff se houver trabalho pendente
+- [ ] Informar usuário com mensagem padrão
+
+### APÓS compactação (usuário envia "contexto compactado, continue"):
+- [ ] Verificar handoffs pendentes
+- [ ] Ler sistema de navegação
+- [ ] Identificar fase/semana atual
+- [ ] Continuar trabalho normalmente
+```
+
+### Por Que Isso é Importante:
+
+**Economia de Recursos:**
+- Mantém apenas contexto relevante
+- Evita timeouts por excesso de tokens
+- Melhora performance de resposta
+
+**Qualidade:**
+- Foco no trabalho atual
+- Menos distração de contexto antigo
+- Decisões baseadas em estado atual
+
+**Produtividade:**
+- Evita handoffs forçados por limite de tokens
+- Permite sessões mais longas
+- Melhor continuidade de trabalho
+
+---
+
+**Última Atualização**: 2025-10-11 (adicionado Protocolo de Compactação)
 **Próxima Revisão**: Após completar Semana 1 (MCP Server)
-**Versão CLAUDE.md**: 1.1.0
-**Status**: ✅ Sistema de Navegação + Meta-Agent Feedback Loop Integrados
+**Versão CLAUDE.md**: 1.2.0
+**Status**: ✅ Sistema de Navegação + Meta-Agent System + Compactação Integrados

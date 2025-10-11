@@ -324,6 +324,116 @@ context = intel.get_phase_context(
 intel.close()
 ```
 
+### 📚 PROTOCOLO DE ACESSO A DOCUMENTAÇÃO EXTERNA
+
+**Prioridade de Consulta:**
+1. **PRIMEIRO:** Consultar DIS local (2,656 docs já indexados)
+2. **SEGUNDO:** Se não encontrar, baixar de repositório Git oficial
+3. **TERCEIRO:** Indexar no DIS para uso futuro
+
+#### Ferramentas Já Indexadas no DIS:
+- ✅ LlamaIndex (1,767 docs)
+- ✅ LangGraph (177 docs)
+- ✅ ChromaDB (152 docs)
+- ✅ Unstructured (156 docs)
+- ✅ Sentence Transformers (103 docs)
+- ✅ Pydantic (92 docs)
+- ✅ Gemini CLI (62 docs)
+- ✅ PyPDF2 (45 docs)
+- ✅ LangChain (39 docs)
+- ✅ Pandas (33 docs)
+- ✅ LangSmith (11 docs)
+
+#### Protocolo para Nova Ferramenta (Responsabilidade de Gemini):
+
+```bash
+# 1. SEMPRE verificar DIS primeiro
+cd 02-RECURSOS/Contexto_Completo/data_intelligence_subsystem
+python dis_main.py list | grep -i "nome_ferramenta"
+
+# 2. Se NÃO estiver indexada, baixar e indexar
+
+# Exemplo: FastAPI (nova ferramenta V2.0)
+git clone --depth 1 https://github.com/tiangolo/fastapi.git fastapi_temp
+mkdir -p docs/fastapi_docs
+cp -r fastapi_temp/docs/* docs/fastapi_docs/
+rm -rf fastapi_temp
+
+# 3. Indexar no DIS (GRANDE VOLUME = Gemini responsibility)
+python dis_main.py process \
+    --tool fastapi \
+    --source docs/fastapi_docs/ \
+    --version latest
+
+# 4. Verificar e reportar
+python dis_main.py stats | grep -i fastapi
+
+# 5. Criar handoff para Claude com estatísticas
+```
+
+#### Repositórios Oficiais de Ferramentas V2.0:
+
+| Ferramenta | Repositório | Path de Docs | Docs Estimados |
+|------------|-------------|--------------|----------------|
+| **FastAPI** | https://github.com/tiangolo/fastapi | `/docs` | ~800 |
+| **ChromaDB** | https://github.com/chroma-core/chroma | `/docs` | ~200 |
+| **Sentence-Transformers** | https://github.com/UKPLab/sentence-transformers | `/docs` | ~150 |
+| **SQLAlchemy** | https://github.com/sqlalchemy/sqlalchemy | `/doc` | ~1200 |
+| **Pandas** | https://github.com/pandas-dev/pandas | `/doc/source` | ~500 |
+| **scikit-learn** | https://github.com/scikit-learn/scikit-learn | `/doc` | ~700 |
+
+#### Template de Handoff Após Indexação:
+
+```markdown
+# HANDOFF: GEMINI → CLAUDE
+
+**Data:** YYYY-MM-DD HH:MM
+**Tarefa Completada:** Indexação de docs do [FERRAMENTA]
+
+## ESTATÍSTICAS DE INDEXAÇÃO
+
+**Ferramenta:** [nome]
+**Repositório:** [url]
+**Documentos Processados:** [número]
+**Documentos Duplicados:** [número]
+**Erros:** [número] ([detalhes se houver])
+**Tempo Total:** [X]m [Y]s
+**Taxa:** [Z] docs/segundo
+**Tamanho DB:** [antes] → [depois] (+[incremento] MB)
+
+### Breakdown por Tipo:
+- API References: [X]
+- Conceitos: [Y]
+- Tutoriais: [Z]
+- Exemplos: [W]
+
+### Query Test:
+✅ Testado: `python dis_main.py context "[ferramenta] [query]"`
+✅ Resultados relevantes retornados
+
+## PRÓXIMOS PASSOS
+- DIS atualizado e pronto para uso
+- Claude pode consultar: `python dis_main.py context "[ferramenta] [query]"`
+- Documentação disponível para desenvolvimento V2.0
+```
+
+#### Quando Indexar Durante V2.0:
+
+**Antes de Semana 1 (MCP Server):**
+- ✅ FastAPI (já indexado ou indexar agora)
+- ✅ WebSockets libraries
+
+**Antes de Semana 3 (Semantic Search):**
+- ✅ ChromaDB (já indexado)
+- ✅ Sentence-Transformers (já indexado)
+
+**Antes de Semana 5 (Analytics):**
+- ✅ SQLAlchemy (indexar se não houver)
+- ✅ Pandas (já indexado)
+
+**Antes de Semana 7 (Learning):**
+- ✅ scikit-learn (indexar se não houver)
+
 ---
 
 ## TAREFAS TIPICAS PARA GEMINI
@@ -1515,7 +1625,155 @@ echo "📝 DESCOBERTA DOCUMENTADA: [NOME DO PADRÃO]" >> handoff.md
 
 ---
 
+## 📦 PROTOCOLO DE COMPACTAÇÃO DE CONVERSA
+
+### ⚠️ CRÍTICO: Gerenciar Tokens para Manter Contexto Relevante
+
+**Objetivo:** Economizar tokens e priorizar contexto relevante para cada tarefa.
+
+### Quando Compactar:
+
+1. ✅ **Antes de iniciar nova fase/semana** - Contexto das fases anteriores não é necessário
+2. ✅ **Ao atingir 100k tokens** (50% do limite de 200k) - Prevenção
+3. ✅ **Ao mudar de contexto significativamente** - Ex: Mudar de análise para debugging
+4. ✅ **Antes de trabalho que requer muito contexto** - Ex: Processamento em massa
+5. ✅ **Ao completar tarefa isolada** - Ex: Análise de performance concluída
+
+### Como Compactar:
+
+```bash
+# 1. ANTES de compactar: Criar checkpoint de estado
+
+# 1.1. Salvar estado atual (se necessário)
+git add .
+git commit -m "checkpoint: estado atual antes de compactação de contexto"
+git push origin develop
+
+# 1.2. Criar handoff se houver trabalho pendente
+# (Seguir protocolo de handoff padrão)
+
+# 2. Informar usuário:
+"📦 **RECOMENDAÇÃO**: Compacte a conversa agora para otimizar tokens.
+Uso atual: [X]k/200k tokens ([Y]%)
+
+Após compactar, envie 'contexto compactado, continue' para que eu retome o trabalho."
+
+# 3. USUÁRIO compacta a conversa no Gemini CLI
+
+# 4. APÓS compactação: Recarregar contexto essencial
+
+# 4.1. Verificar handoffs pendentes
+ls .ai-workspace/handoffs/to_gemini_*.md
+
+# 4.2. Ler protocolo de inicialização
+cat GEMINI.md | grep -A 30 "## PROTOCOLO DE INICIALIZACAO"
+
+# 4.3. Identificar fase/semana atual (se V2.0)
+cat 00-PLANEJAMENTO/v2/MAPA-EXECUCAO-V2.md | grep "Status: ⏳"
+
+# 4.4. Continuar trabalho de onde parou
+```
+
+### Mensagem Padrão para Usuário:
+
+```markdown
+📦 **OTIMIZAÇÃO DE TOKENS RECOMENDADA**
+
+**Uso Atual:** [X]k/200k tokens ([Y]%)
+
+**Motivo:** [Atingimos 50% do limite / Mudança de contexto / Iniciando nova fase]
+
+**Ação Recomendada:**
+1. Compacte a conversa agora no Gemini CLI
+2. Após compactar, envie: "contexto compactado, continue"
+3. Eu recarregarei o contexto essencial e continuarei o trabalho
+
+**Contexto que será mantido:**
+- ✅ Handoffs pendentes (lidos automaticamente)
+- ✅ Protocolo de inicialização (GEMINI.md)
+- ✅ Estado do Git (branch, commits)
+- ✅ Métricas e benchmarks
+
+**Contexto que será liberado:**
+- ❌ Análises detalhadas concluídas
+- ❌ Outputs de profiling antigos
+- ❌ Logs de execução anteriores
+```
+
+### Exemplo de Uso:
+
+**Cenário 1: Análise Completa**
+```bash
+# Gemini completou análise de performance e vai iniciar debugging
+
+"✅ Análise de performance completada! Resultados documentados.
+
+📦 Antes de iniciar debugging, recomendo compactar a conversa:
+- Uso atual: 98k/200k tokens (49%)
+- Liberaremos ~60k tokens de contexto de profiling
+- Manteremos apenas métricas finais
+
+Compacte e envie 'contexto compactado, continue debugging'."
+```
+
+**Cenário 2: Atingir Threshold**
+```bash
+# Gemini detecta 105k tokens
+
+"⚠️ **ALERTA DE TOKENS:** 105k/200k (52%)
+
+📦 Recomendo compactar agora antes de continuar:
+- Evita risco de atingir limite (150k = handoff obrigatório)
+- Mantém performance ideal
+- Libera ~40k tokens
+
+Compacte e envie 'contexto compactado, continue' para prosseguir."
+```
+
+### Protocolo para Claude:
+
+**CLAUDE deve seguir o mesmo protocolo:**
+1. Monitorar tokens continuamente
+2. Recomendar compactação nos mesmos cenários
+3. Após compactação, recarregar contexto essencial
+4. Documentar compactação no handoff se necessário
+
+### Checklist de Compactação:
+
+```markdown
+### ANTES de recomendar compactação:
+- [ ] Verificar uso de tokens (se > 50% OU mudança de contexto)
+- [ ] Salvar estado atual (commit se necessário)
+- [ ] Criar handoff se houver trabalho pendente
+- [ ] Informar usuário com mensagem padrão
+
+### APÓS compactação (usuário envia "contexto compactado, continue"):
+- [ ] Verificar handoffs pendentes
+- [ ] Ler protocolo de inicialização
+- [ ] Identificar fase/semana atual
+- [ ] Continuar trabalho normalmente
+```
+
+### Por Que Isso é Importante:
+
+**Economia de Recursos:**
+- Mantém apenas contexto relevante
+- Evita timeouts por excesso de tokens
+- Melhora performance de resposta
+
+**Qualidade:**
+- Foco no trabalho atual
+- Menos distração de análises antigas
+- Decisões baseadas em estado atual
+
+**Produtividade:**
+- Evita handoffs forçados por limite de tokens
+- Permite sessões mais longas
+- Melhor continuidade de trabalho
+
+---
+
 **Versao:** 2.0.0-planning
-**Ultima atualizacao:** 2025-10-10 (adicionado Protocolo de Feedback Loop)
+**Ultima atualizacao:** 2025-10-11 (adicionado Protocolo de Compactação)
 **Proximo marco:** V2.0 Professional (8 semanas, 320h)
-**Status:** V1.0 COMPLETO ✅ | V2.0 PLANEJAMENTO COMPLETO ✅ | META-AGENT SYSTEM ✅
+**Status:** V1.0 COMPLETO ✅ | V2.0 PLANEJAMENTO COMPLETO ✅ | META-AGENT + COMPACTAÇÃO ✅
