@@ -151,12 +151,20 @@ class AnalisadorProjeto:
         tipo_projeto = self._classificar_tipo(frameworks, databases)
         complexidade = self._avaliar_complexidade(linguagens, frameworks, databases, tipo_projeto)
 
+        # Buscar best practices usando semantic search (se disponível)
+        best_practices = self.get_best_practices(
+            frameworks=sorted(list(frameworks)),
+            databases=sorted(list(databases)),
+            tipo_projeto=tipo_projeto
+        )
+
         return {
             "linguagens": sorted(list(linguagens)),
             "frameworks": sorted(list(frameworks)),
             "databases": sorted(list(databases)),
             "tipo_projeto": tipo_projeto,
-            "complexidade": complexidade
+            "complexidade": complexidade,
+            "best_practices": best_practices
         }
 
     def _classificar_tipo(self, frameworks: Set[str], databases: Set[str]) -> str:
@@ -187,3 +195,67 @@ class AnalisadorProjeto:
         if score >= 4:
             return "Medio"
         return "Simples"
+
+    def get_best_practices(self, frameworks: List[str], databases: List[str], tipo_projeto: str) -> Dict[str, List[str]]:
+        """
+        Busca best practices relevantes na DIS usando semantic search.
+
+        Args:
+            frameworks: Lista de frameworks detectados
+            databases: Lista de databases detectados
+            tipo_projeto: Tipo do projeto (RAG System, Full-Stack, etc)
+
+        Returns:
+            Dict com best practices por categoria
+        """
+        if not self.search_engine:
+            return {"general": ["Semantic search not available - using keyword-based analysis"]}
+
+        best_practices = {
+            "frameworks": [],
+            "databases": [],
+            "project_type": [],
+            "general": []
+        }
+
+        try:
+            # 1. Best practices para frameworks específicos
+            for framework in frameworks:
+                query = f"{framework} best practices architecture patterns"
+                results = self.search_engine.search(query, top_k=3, min_relevance=0.4)
+                for result in results:
+                    content = result['content'][:500]  # Limit to 500 chars
+                    if content and content not in best_practices["frameworks"]:
+                        best_practices["frameworks"].append(content)
+
+            # 2. Best practices para databases
+            for db in databases:
+                query = f"{db} database optimization best practices"
+                results = self.search_engine.search(query, top_k=2, min_relevance=0.4)
+                for result in results:
+                    content = result['content'][:500]
+                    if content and content not in best_practices["databases"]:
+                        best_practices["databases"].append(content)
+
+            # 3. Best practices para tipo de projeto
+            if tipo_projeto != "Geral":
+                query = f"{tipo_projeto} architecture best practices patterns"
+                results = self.search_engine.search(query, top_k=3, min_relevance=0.4)
+                for result in results:
+                    content = result['content'][:500]
+                    if content and content not in best_practices["project_type"]:
+                        best_practices["project_type"].append(content)
+
+            # 4. Best practices gerais de código
+            query = "code quality testing documentation best practices"
+            results = self.search_engine.search(query, top_k=2, min_relevance=0.5)
+            for result in results:
+                content = result['content'][:500]
+                if content and content not in best_practices["general"]:
+                    best_practices["general"].append(content)
+
+        except Exception as e:
+            print(f"[WARNING] Error fetching best practices: {e}")
+            best_practices["general"].append(f"Error fetching best practices: {str(e)}")
+
+        return best_practices

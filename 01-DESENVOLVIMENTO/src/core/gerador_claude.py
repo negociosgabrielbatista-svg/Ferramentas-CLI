@@ -67,7 +67,58 @@ class GeradorClaude:
         conteudo_final = conteudo_final.replace(
             "{COMPLEXIDADE}", self.analise_projeto.get("complexidade", "N/A")
         )
-        
+
+        # Substituição de Best Practices (Semantic Search Integration)
+        best_practices = self.analise_projeto.get("best_practices", {})
+        best_practices_text = self._formatar_best_practices(best_practices)
+        conteudo_final = conteudo_final.replace(
+            "{BEST_PRACTICES}", best_practices_text
+        )
+
         # Adicionar mais substituiÃ§Ãµes conforme a necessidade dos templates
 
         return conteudo_final
+
+    def _formatar_best_practices(self, best_practices: Dict) -> str:
+        """
+        Formata as best practices para inclusão no CLAUDE.md.
+
+        Args:
+            best_practices: Dict com best practices por categoria
+
+        Returns:
+            String formatada em markdown
+        """
+        if not best_practices or not any(best_practices.values()):
+            return "N/A (Semantic search não disponível)"
+
+        formatted = []
+
+        # 1. Best Practices de Frameworks
+        if best_practices.get("frameworks"):
+            formatted.append("### Frameworks:")
+            for i, practice in enumerate(best_practices["frameworks"][:3], 1):  # Limit to top 3
+                formatted.append(f"{i}. {practice}")
+            formatted.append("")
+
+        # 2. Best Practices de Databases
+        if best_practices.get("databases"):
+            formatted.append("### Databases:")
+            for i, practice in enumerate(best_practices["databases"][:2], 1):  # Limit to top 2
+                formatted.append(f"{i}. {practice}")
+            formatted.append("")
+
+        # 3. Best Practices do Tipo de Projeto
+        if best_practices.get("project_type"):
+            formatted.append("### Arquitetura:")
+            for i, practice in enumerate(best_practices["project_type"][:3], 1):
+                formatted.append(f"{i}. {practice}")
+            formatted.append("")
+
+        # 4. Best Practices Gerais
+        if best_practices.get("general"):
+            formatted.append("### Gerais:")
+            for i, practice in enumerate(best_practices["general"][:2], 1):
+                formatted.append(f"{i}. {practice}")
+
+        return "\n".join(formatted) if formatted else "N/A"

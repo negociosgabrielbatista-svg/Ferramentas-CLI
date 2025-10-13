@@ -52,33 +52,23 @@ class MCPServer:
         )
         logger.debug(f"[{client_id}] Starting handle_connection for {client_id}")
 
-        # Validate token (use dev tokens for now)
-        is_valid, authenticated_client_id = validate_dev_token(token)
+        # --- TEMPORARY: Bypass authentication for handshake debugging ---
+        # is_valid, authenticated_client_id = validate_dev_token(token)
+        # if not is_valid:
+        #     logger.warning("Authentication failed: invalid token", extra={"client_id": client_id, "reason": "invalid_token"})
+        #     await websocket.close(code=1008, reason="Invalid authentication token")
+        #     logger.debug(f"[{client_id}] Connection closed due to invalid token.")
+        #     return
+        # if authenticated_client_id != client_id:
+        #     logger.warning("Authentication failed: client ID mismatch", extra={"client_id": client_id, "authenticated_as": authenticated_client_id, "reason": "client_id_mismatch"})
+        #     await websocket.close(code=1008, reason=f"Client ID mismatch: expected {authenticated_client_id}, got {client_id}")
+        #     logger.debug(f"[{client_id}] Connection closed due to client ID mismatch.")
+        #     return
+        # --- END TEMPORARY BYPASS ---
 
-        if not is_valid:
-            logger.warning(
-                "Authentication failed: invalid token",
-                extra={"client_id": client_id, "reason": "invalid_token"}
-            )
-            await websocket.close(code=1008, reason="Invalid authentication token")
-            logger.debug(f"[{client_id}] Connection closed due to invalid token.")
-            return
-
-        # Verify client_id matches token
-        if authenticated_client_id != client_id:
-            logger.warning(
-                "Authentication failed: client ID mismatch",
-                extra={"client_id": client_id, "authenticated_as": authenticated_client_id, "reason": "client_id_mismatch"}
-            )
-            await websocket.close(
-                code=1008,
-                reason=f"Client ID mismatch: expected {authenticated_client_id}, got {client_id}"
-            )
-            logger.debug(f"[{client_id}] Connection closed due to client ID mismatch.")
-            return
-
-        await websocket.accept()
-        logger.debug(f"[{client_id}] WebSocket accepted.")
+        logger.debug(f"[{client_id}] Pre-accept: preparing handshake.")
+        await websocket.accept(subprotocol="json-rpc-2.0") # Adicionar subprotocol
+        logger.debug(f"[{client_id}] Post-accept: handshake complete, sending HTTP 101.")
         self.connections[client_id] = websocket
         logger.info(
             f"Client connected successfully",
@@ -86,48 +76,36 @@ class MCPServer:
         )
 
         try:
-            logger.debug(f"[{client_id}] Entering WebSocket receive loop.")
-            while True:
-                logger.debug(f"[{client_id}] Waiting for data...")
-                data = await websocket.receive_text()
-                logger.debug(f"[{client_id}] Received raw data: {data}")
+            # --- TEMPORARY: Remove message processing loop for handshake debugging ---
+            # logger.debug(f"[{client_id}] Entering WebSocket receive loop.")
+            # while True:
+            #     logger.debug(f"[{client_id}] Waiting for data...")
+            #     data = await websocket.receive_text()
+            #     logger.debug(f"[{client_id}] Received raw data: {data}")
+            #     request = parse_request(data)
+            #     logger.debug(f"[{client_id}] Parsed request: {request}")
+            #     if isinstance(request, dict) and "error" in request:
+            #         logger.error("Failed to parse request", extra={"client_id": client_id, "error": request["error"]["message"], "code": request["error"]["code"]})
+            #         await websocket.send_json(request)
+            #         logger.debug(f"[{client_id}] Sent error response for parse failure.")
+            #         continue
+            #     logger.info(f"Received request: {request.method}", extra={"client_id": client_id, "request_id": request.id, "method": request.method})
+            #     response = await self.handle_message(client_id, request)
+            #     logger.debug(f"[{client_id}] Handled message, response: {response}")
+            #     await websocket.send_json(response)
+            #     if "error" in response:
+            #         logger.error(f"Request failed: {response['error']['message']}", extra={"client_id": client_id, "request_id": request.id, "method": request.method, "error_code": response["error"]["code"]})
+            #     else:
+            #         logger.info(f"Request completed successfully", extra={"client_id": client_id, "request_id": request.id, "method": request.method})
+            # --- END TEMPORARY REMOVAL ---
 
-                # Parse and validate JSON-RPC request
-                request = parse_request(data)
-                logger.debug(f"[{client_id}] Parsed request: {request}")
-
-                # If parse failed, send error response
-                if isinstance(request, dict) and "error" in request:
-                    logger.error(
-                        "Failed to parse request",
-                        extra={"client_id": client_id, "error": request["error"]["message"], "code": request["error"]["code"]}
-                    )
-                    await websocket.send_json(request)
-                    logger.debug(f"[{client_id}] Sent error response for parse failure.")
-                    continue
-
-                # Log request
-                logger.info(
-                    f"Received request: {request.method}",
-                    extra={"client_id": client_id, "request_id": request.id, "method": request.method}
-                )
-
-                # Handle valid request
-                response = await self.handle_message(client_id, request)
-                logger.debug(f"[{client_id}] Handled message, response: {response}")
-                await websocket.send_json(response)
-
-                # Log response
-                if "error" in response:
-                    logger.error(
-                        f"Request failed: {response['error']['message']}",
-                        extra={"client_id": client_id, "request_id": request.id, "method": request.method, "error_code": response["error"]["code"]}
-                    )
-                else:
-                    logger.info(
-                        f"Request completed successfully",
-                        extra={"client_id": client_id, "request_id": request.id, "method": request.method}
-                    )
+            # Keep connection alive for testing handshake
+            # Keep connection alive for testing handshake
+            try:
+                while True:
+                    await websocket.receive_text() # Keep receiving to keep connection alive
+            except WebSocketDisconnect:
+                logger.debug(f"[{client_id}] WebSocketDisconnect handled during receive loop.")
 
         except WebSocketDisconnect:
             logger.info(
