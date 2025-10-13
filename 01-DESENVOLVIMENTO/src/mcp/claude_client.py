@@ -1,19 +1,35 @@
 """
 Claude Code MCP Client
 Cliente MCP para integração com Claude Code.
+
+Implementa JSON-RPC 2.0 client com autenticação.
+
+Author: Claude Code (Elite System Architect)
+Date: 2025-10-11
 """
 
 import asyncio
 import websockets
 import json
+import uuid
 from typing import Dict, Any, Optional
 
-class ClaudeMCPClient:
-    """MCP Client for Claude Code."""
+from .auth import DEV_TOKENS
 
-    def __init__(self, server_url: str = "ws://localhost:3000/ws/claude"):
-        self.server_url = server_url
+class ClaudeMCPClient:
+    """MCP Client for Claude Code com JSON-RPC 2.0 e autenticação."""
+
+    def __init__(
+        self,
+        server_url: str = "ws://localhost:3000",
+        client_id: str = "claude",
+        token: Optional[str] = None
+    ):
+        self.client_id = client_id
+        self.token = token or DEV_TOKENS.get(client_id, "")
+        self.server_url = f"{server_url}/ws/{client_id}?token={self.token}"
         self.ws: Optional[websockets.WebSocketClientProtocol] = None
+        self.request_counter = 0
 
     async def connect(self):
         """Connect to MCP server."""
@@ -25,14 +41,31 @@ class ClaudeMCPClient:
         if self.ws:
             await self.ws.close()
 
-    async def handoff_to_gemini(self, context: Dict[str, Any]) -> Dict[str, Any]:
-        """Handoff task to Gemini CLI."""
+    def _generate_request_id(self) -> str:
+        """Generate unique request ID."""
+        self.request_counter += 1
+        return f"claude-req-{self.request_counter}"
+
+    async def handoff_to_gemini(
+        self,
+        context: Dict[str, Any],
+        priority: str = "normal",
+        expires_in: int = 3600
+    ) -> Dict[str, Any]:
+        """Handoff task to Gemini CLI usando JSON-RPC 2.0."""
+        request_id = self._generate_request_id()
+
+        # JSON-RPC 2.0 request
         message = {
+            "jsonrpc": "2.0",
             "method": "handoff",
             "params": {
                 "to": "gemini",
-                "context": context
-            }
+                "context": context,
+                "priority": priority,
+                "expires_in": expires_in,
+            },
+            "id": request_id
         }
 
         await self.ws.send(json.dumps(message))

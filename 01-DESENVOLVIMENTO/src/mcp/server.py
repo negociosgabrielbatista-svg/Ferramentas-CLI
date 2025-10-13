@@ -1,95 +1,336 @@
 """
 MCP Server - Model Context Protocol Server
 Gerencia handoffs entre Claude Code e Gemini CLI.
+
+Implementa JSON-RPC 2.0 specification:
+https://www.jsonrpc.org/specification
+
+Author: Claude Code (Elite System Architect)
+Date: 2025-10-11
 """
 
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Query
 from typing import Dict, Any, Optional
 import json
 import asyncio
-from datetime import datetime
+from datetime import datetime, timedelta
 import uuid
+
+from .protocol import (
+    JSONRPCError,
+    JSONRPCRequest,
+    create_success_response,
+    create_error_response,
+    parse_request,
+    validate_params,
+)
+from .auth import TokenAuth, validate_dev_token
+from .logger import default_logger as logger
 
 app = FastAPI(title="MCP Server V2.0")
 
 class MCPServer:
-    """MCP Server para handoff entre AIs."""
+    """MCP Server para handoff entre AIs com JSON-RPC 2.0 e autenticação."""
 
     def __init__(self):
         self.connections: Dict[str, WebSocket] = {}
         self.contexts: Dict[str, Dict[str, Any]] = {}
+        self.auth = TokenAuth()  # Token authentication
 
-    async def handle_connection(self, websocket: WebSocket, client_id: str):
-        """Handle WebSocket connection."""
+    async def handle_connection(self, websocket: WebSocket, client_id: str, token: str):
+        """Handle WebSocket connection with authentication and JSON-RPC 2.0."""
+        logger.info(
+            f"Connection attempt from {client_id}",
+            client_id=client_id,
+            action="connection_attempt"
+        )
+
+        # Validate token (use dev tokens for now)
+        is_valid, authenticated_client_id = validate_dev_token(token)
+
+        if not is_valid:
+            logger.warning(
+                "Authentication failed: invalid token",
+                client_id=client_id,
+                reason="invalid_token"
+            )
+            await websocket.close(code=1008, reason="Invalid authentication token")
+            return
+
+        # Verify client_id matches token
+        if authenticated_client_id != client_id:
+            logger.warning(
+                "Authentication failed: client ID mismatch",
+                client_id=client_id,
+                authenticated_as=authenticated_client_id,
+                reason="client_id_mismatch"
+            )
+            await websocket.close(
+                code=1008,
+                reason=f"Client ID mismatch: expected {authenticated_client_id}, got {client_id}"
+            )
+            return
+
         await websocket.accept()
         self.connections[client_id] = websocket
+        logger.info(
+            f"Client connected successfully",
+            client_id=client_id,
+            action="connected",
+            total_connections=len(self.connections)
+        )
 
         try:
             while True:
                 data = await websocket.receive_text()
-                message = json.loads(data)
-                response = await self.handle_message(client_id, message)
+
+                # Parse and validate JSON-RPC request
+                request = parse_request(data)
+
+                # If parse failed, send error response
+                if isinstance(request, dict) and "error" in request:
+                    logger.error(
+                        "Failed to parse request",
+                        client_id=client_id,
+                        error=request["error"]["message"],
+                        code=request["error"]["code"]
+                    )
+                    await websocket.send_json(request)
+                    continue
+
+                # Log request
+                logger.info(
+                    f"Received request: {request.method}",
+                    client_id=client_id,
+                    request_id=request.id,
+                    method=request.method
+                )
+
+                # Handle valid request
+                response = await self.handle_message(client_id, request)
                 await websocket.send_json(response)
+
+                # Log response
+                if "error" in response:
+                    logger.error(
+                        f"Request failed: {response['error']['message']}",
+                        client_id=client_id,
+                        request_id=request.id,
+                        method=request.method,
+                        error_code=response["error"]["code"]
+                    )
+                else:
+                    logger.info(
+                        f"Request completed successfully",
+                        client_id=client_id,
+                        request_id=request.id,
+                        method=request.method
+                    )
+
         except WebSocketDisconnect:
-            del self.connections[client_id]
+            logger.info(
+                f"Client disconnected",
+                client_id=client_id,
+                action="disconnected",
+                total_connections=len(self.connections) - 1
+            )
+            if client_id in self.connections:
+                del self.connections[client_id]
+        except Exception as e:
+            logger.error(
+                f"Unexpected error in connection handler",
+                client_id=client_id,
+                error=str(e),
+                exc_info=True
+            )
+            if client_id in self.connections:
+                del self.connections[client_id]
 
-    async def handle_message(self, client_id: str, message: Dict[str, Any]) -> Dict[str, Any]:
-        """Handle JSON-RPC message."""
-        method = message.get("method")
-        params = message.get("params", {})
+    async def handle_message(self, client_id: str, request: JSONRPCRequest) -> Dict[str, Any]:
+        """Handle JSON-RPC 2.0 message with validation."""
+        method = request.method
+        params = request.params or {}
+        request_id = request.id
 
+        # Validate method parameters
+        validated_params = validate_params(method, params)
+
+        # If validation failed, return error response
+        if isinstance(validated_params, dict) and "error" in validated_params:
+            return validated_params
+
+        # Route to appropriate handler
         if method == "handoff":
-            return await self.handle_handoff(client_id, params)
+            return await self.handle_handoff(client_id, validated_params, request_id)
         elif method == "get_context":
-            return await self.get_context(params.get("context_id"))
+            return await self.get_context(validated_params, request_id)
         else:
-            return {"error": f"Unknown method: {method}"}
+            return create_error_response(
+                JSONRPCError.METHOD_NOT_FOUND,
+                f"Method not found: {method}",
+                request_id,
+                {"method": method}
+            )
 
-    async def handle_handoff(self, from_client: str, params: Dict[str, Any]) -> Dict[str, Any]:
-        """Handle handoff request."""
-        to_client = params.get("to")
-        context = params.get("context")
+    async def handle_handoff(self, from_client: str, params, request_id: Optional[str]) -> Dict[str, Any]:
+        """Handle handoff request with JSON-RPC 2.0 response."""
+        # Extract validated params (HandoffParams Pydantic model)
+        to_client = params.to
+        context = params.context
+        priority = params.priority
+        expires_in = params.expires_in
 
-        # Store context
+        logger.info(
+            f"Handoff request from {from_client} to {to_client}",
+            client_id=from_client,
+            request_id=request_id,
+            method="handoff",
+            to_client=to_client,
+            priority=priority
+        )
+
+        # Check if target client is connected
+        if to_client not in self.connections:
+            logger.warning(
+                f"Target client not connected: {to_client}",
+                client_id=from_client,
+                request_id=request_id,
+                to_client=to_client,
+                available_clients=list(self.connections.keys())
+            )
+            return create_error_response(
+                JSONRPCError.CLIENT_NOT_CONNECTED,
+                f"Target client '{to_client}' is not connected",
+                request_id,
+                {"target": to_client, "available_clients": list(self.connections.keys())}
+            )
+
+        # Store context with expiration
         context_id = str(uuid.uuid4())
+        now = datetime.now()
+        expires_at = now + timedelta(seconds=expires_in)
+
         self.contexts[context_id] = {
             "from": from_client,
             "to": to_client,
             "context": context,
-            "timestamp": datetime.now().isoformat()
+            "priority": priority,
+            "timestamp": now.isoformat(),
+            "expires_at": expires_at.isoformat(),
+            "expires_in": expires_in,
         }
 
         # Notify target client
-        if to_client in self.connections:
+        try:
             await self.connections[to_client].send_json({
+                "jsonrpc": "2.0",
                 "method": "handoff_received",
                 "params": {
                     "context_id": context_id,
                     "from": from_client,
-                    "context": context
+                    "context": context,
+                    "priority": priority,
+                    "expires_at": expires_at.isoformat(),
                 }
             })
 
-        return {"result": {"context_id": context_id, "status": "success"}}
+            logger.info(
+                f"Handoff successful: {from_client} → {to_client}",
+                client_id=from_client,
+                request_id=request_id,
+                context_id=context_id,
+                to_client=to_client,
+                priority=priority,
+                expires_at=expires_at.isoformat()
+            )
 
-    async def get_context(self, context_id: str) -> Dict[str, Any]:
-        """Get stored context."""
-        if context_id in self.contexts:
-            return {"result": self.contexts[context_id]}
-        else:
-            return {"error": "Context not found"}
+            return create_success_response(
+                {
+                    "context_id": context_id,
+                    "status": "success",
+                    "to": to_client,
+                    "expires_at": expires_at.isoformat(),
+                },
+                request_id
+            )
+        except Exception as e:
+            logger.error(
+                f"Failed to notify target client",
+                client_id=from_client,
+                request_id=request_id,
+                context_id=context_id,
+                to_client=to_client,
+                error=str(e),
+                exc_info=True
+            )
+            return create_error_response(
+                JSONRPCError.HANDOFF_FAILED,
+                f"Failed to notify target client: {str(e)}",
+                request_id,
+                {"context_id": context_id, "error": str(e)}
+            )
+
+    async def get_context(self, params, request_id: Optional[str]) -> Dict[str, Any]:
+        """Get stored context with expiration check."""
+        # Extract validated params (GetContextParams Pydantic model)
+        context_id = params.context_id
+
+        if context_id not in self.contexts:
+            return create_error_response(
+                JSONRPCError.CONTEXT_NOT_FOUND,
+                f"Context not found: {context_id}",
+                request_id,
+                {"context_id": context_id}
+            )
+
+        context_data = self.contexts[context_id]
+
+        # Check if context has expired
+        expires_at = datetime.fromisoformat(context_data["expires_at"])
+        if datetime.now() > expires_at:
+            # Remove expired context
+            del self.contexts[context_id]
+            return create_error_response(
+                JSONRPCError.CONTEXT_EXPIRED,
+                f"Context has expired: {context_id}",
+                request_id,
+                {
+                    "context_id": context_id,
+                    "expired_at": expires_at.isoformat(),
+                }
+            )
+
+        return create_success_response(context_data, request_id)
 
 mcp_server = MCPServer()
 
 @app.websocket("/ws/{client_id}")
-async def websocket_endpoint(websocket: WebSocket, client_id: str):
-    """WebSocket endpoint for MCP clients."""
-    await mcp_server.handle_connection(websocket, client_id)
+async def websocket_endpoint(
+    websocket: WebSocket,
+    client_id: str,
+    token: str = Query(..., description="Authentication token")
+):
+    """WebSocket endpoint for MCP clients with authentication."""
+    await mcp_server.handle_connection(websocket, client_id, token)
 
 @app.get("/health")
 async def health():
     """Health check endpoint."""
     return {"status": "healthy", "connections": len(mcp_server.connections)}
+
+@app.post("/auth/token/{client_id}")
+async def generate_token(client_id: str, expires_in: int = 86400):
+    """Generate authentication token for a client."""
+    if client_id not in ["claude", "gemini"]:
+        return {"error": f"Invalid client_id: {client_id}. Must be 'claude' or 'gemini'"}
+
+    token = mcp_server.auth.generate_token(client_id, expires_in)
+    return {
+        "client_id": client_id,
+        "token": token,
+        "expires_in": expires_in,
+        "note": "For development, use DEV_TOKENS instead"
+    }
 
 if __name__ == "__main__":
     import uvicorn
