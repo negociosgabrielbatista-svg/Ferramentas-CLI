@@ -25,7 +25,14 @@ from .protocol import (
     validate_params,
 )
 from .auth import TokenAuth, validate_dev_token
-from .logger import default_logger as logger
+
+import logging
+logger = logging.getLogger("mcp")
+logger.setLevel(logging.DEBUG)
+handler = logging.StreamHandler()
+formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+handler.setFormatter(formatter)
+logger.addHandler(handler)
 
 app = FastAPI(title="MCP Server V2.0")
 
@@ -41,9 +48,9 @@ class MCPServer:
         """Handle WebSocket connection with authentication and JSON-RPC 2.0."""
         logger.info(
             f"Connection attempt from {client_id}",
-            client_id=client_id,
-            action="connection_attempt"
+            extra={"client_id": client_id, "action": "connection_attempt"}
         )
+        logger.debug(f"[{client_id}] Starting handle_connection for {client_id}")
 
         # Validate token (use dev tokens for now)
         is_valid, authenticated_client_id = validate_dev_token(token)
@@ -51,120 +58,120 @@ class MCPServer:
         if not is_valid:
             logger.warning(
                 "Authentication failed: invalid token",
-                client_id=client_id,
-                reason="invalid_token"
+                extra={"client_id": client_id, "reason": "invalid_token"}
             )
             await websocket.close(code=1008, reason="Invalid authentication token")
+            logger.debug(f"[{client_id}] Connection closed due to invalid token.")
             return
 
         # Verify client_id matches token
         if authenticated_client_id != client_id:
             logger.warning(
                 "Authentication failed: client ID mismatch",
-                client_id=client_id,
-                authenticated_as=authenticated_client_id,
-                reason="client_id_mismatch"
+                extra={"client_id": client_id, "authenticated_as": authenticated_client_id, "reason": "client_id_mismatch"}
             )
             await websocket.close(
                 code=1008,
                 reason=f"Client ID mismatch: expected {authenticated_client_id}, got {client_id}"
             )
+            logger.debug(f"[{client_id}] Connection closed due to client ID mismatch.")
             return
 
         await websocket.accept()
+        logger.debug(f"[{client_id}] WebSocket accepted.")
         self.connections[client_id] = websocket
         logger.info(
             f"Client connected successfully",
-            client_id=client_id,
-            action="connected",
-            total_connections=len(self.connections)
+            extra={"client_id": client_id, "action": "connected", "total_connections": len(self.connections)}
         )
 
         try:
+            logger.debug(f"[{client_id}] Entering WebSocket receive loop.")
             while True:
+                logger.debug(f"[{client_id}] Waiting for data...")
                 data = await websocket.receive_text()
+                logger.debug(f"[{client_id}] Received raw data: {data}")
 
                 # Parse and validate JSON-RPC request
                 request = parse_request(data)
+                logger.debug(f"[{client_id}] Parsed request: {request}")
 
                 # If parse failed, send error response
                 if isinstance(request, dict) and "error" in request:
                     logger.error(
                         "Failed to parse request",
-                        client_id=client_id,
-                        error=request["error"]["message"],
-                        code=request["error"]["code"]
+                        extra={"client_id": client_id, "error": request["error"]["message"], "code": request["error"]["code"]}
                     )
                     await websocket.send_json(request)
+                    logger.debug(f"[{client_id}] Sent error response for parse failure.")
                     continue
 
                 # Log request
                 logger.info(
                     f"Received request: {request.method}",
-                    client_id=client_id,
-                    request_id=request.id,
-                    method=request.method
+                    extra={"client_id": client_id, "request_id": request.id, "method": request.method}
                 )
 
                 # Handle valid request
                 response = await self.handle_message(client_id, request)
+                logger.debug(f"[{client_id}] Handled message, response: {response}")
                 await websocket.send_json(response)
 
                 # Log response
                 if "error" in response:
                     logger.error(
                         f"Request failed: {response['error']['message']}",
-                        client_id=client_id,
-                        request_id=request.id,
-                        method=request.method,
-                        error_code=response["error"]["code"]
+                        extra={"client_id": client_id, "request_id": request.id, "method": request.method, "error_code": response["error"]["code"]}
                     )
                 else:
                     logger.info(
                         f"Request completed successfully",
-                        client_id=client_id,
-                        request_id=request.id,
-                        method=request.method
+                        extra={"client_id": client_id, "request_id": request.id, "method": request.method}
                     )
 
         except WebSocketDisconnect:
             logger.info(
                 f"Client disconnected",
-                client_id=client_id,
-                action="disconnected",
-                total_connections=len(self.connections) - 1
+                extra={"client_id": client_id, "action": "disconnected", "total_connections": len(self.connections) - 1}
             )
             if client_id in self.connections:
                 del self.connections[client_id]
+            logger.debug(f"[{client_id}] WebSocketDisconnect handled.")
         except Exception as e:
             logger.error(
                 f"Unexpected error in connection handler",
-                client_id=client_id,
-                error=str(e),
+                extra={"client_id": client_id, "error": str(e)},
                 exc_info=True
             )
             if client_id in self.connections:
                 del self.connections[client_id]
+            logger.debug(f"[{client_id}] Unexpected exception handled: {e}")
 
     async def handle_message(self, client_id: str, request: JSONRPCRequest) -> Dict[str, Any]:
         """Handle JSON-RPC 2.0 message with validation."""
+        logger.debug(f"[{client_id}] Handling message: {request.method}")
         method = request.method
         params = request.params or {}
         request_id = request.id
 
         # Validate method parameters
         validated_params = validate_params(method, params)
+        logger.debug(f"[{client_id}] Validated params for {method}: {validated_params}")
 
         # If validation failed, return error response
         if isinstance(validated_params, dict) and "error" in validated_params:
+            logger.warning(f"Parameter validation failed for {method}.", extra={"client_id": client_id, "method": method})
             return validated_params
 
         # Route to appropriate handler
         if method == "handoff":
+            logger.debug(f"[{client_id}] Routing to handle_handoff.")
             return await self.handle_handoff(client_id, validated_params, request_id)
         elif method == "get_context":
+            logger.debug(f"[{client_id}] Routing to get_context.")
             return await self.get_context(validated_params, request_id)
         else:
+            logger.warning(f"[{client_id}] Method not found: {method}.")
             return create_error_response(
                 JSONRPCError.METHOD_NOT_FOUND,
                 f"Method not found: {method}",
@@ -182,21 +189,14 @@ class MCPServer:
 
         logger.info(
             f"Handoff request from {from_client} to {to_client}",
-            client_id=from_client,
-            request_id=request_id,
-            method="handoff",
-            to_client=to_client,
-            priority=priority
+            extra={"client_id": from_client, "request_id": request_id, "method": "handoff", "to_client": to_client, "priority": priority}
         )
 
         # Check if target client is connected
         if to_client not in self.connections:
             logger.warning(
                 f"Target client not connected: {to_client}",
-                client_id=from_client,
-                request_id=request_id,
-                to_client=to_client,
-                available_clients=list(self.connections.keys())
+                extra={"client_id": from_client, "request_id": request_id, "to_client": to_client, "available_clients": list(self.connections.keys())}
             )
             return create_error_response(
                 JSONRPCError.CLIENT_NOT_CONNECTED,
@@ -235,13 +235,8 @@ class MCPServer:
             })
 
             logger.info(
-                f"Handoff successful: {from_client} → {to_client}",
-                client_id=from_client,
-                request_id=request_id,
-                context_id=context_id,
-                to_client=to_client,
-                priority=priority,
-                expires_at=expires_at.isoformat()
+                f"Handoff successful: {from_client} to {to_client}",
+                extra={"client_id": from_client, "request_id": request_id, "context_id": context_id, "to_client": to_client, "priority": priority, "expires_at": expires_at.isoformat()}
             )
 
             return create_success_response(
@@ -256,11 +251,7 @@ class MCPServer:
         except Exception as e:
             logger.error(
                 f"Failed to notify target client",
-                client_id=from_client,
-                request_id=request_id,
-                context_id=context_id,
-                to_client=to_client,
-                error=str(e),
+                extra={"client_id": from_client, "request_id": request_id, "context_id": context_id, "to_client": to_client, "error": str(e)},
                 exc_info=True
             )
             return create_error_response(

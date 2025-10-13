@@ -8,6 +8,10 @@ Author: Claude Code (Elite System Architect)
 Date: 2025-10-11
 """
 
+import logging
+
+logger = logging.getLogger(__name__)
+
 import asyncio
 import websockets
 import json
@@ -35,9 +39,9 @@ class ClaudeMCPClient:
 
     async def connect(self):
         """Connect to MCP server."""
-        self.ws = await websockets.connect(self.server_url)
+        self.ws = await websockets.connect(self.server_url, open_timeout=5)
         self.listener_task = asyncio.create_task(self._listen_for_messages())
-        print(f"Connected to MCP Server: {self.server_url}")
+        logger.info(f"Connected to MCP Server: {self.server_url}")
 
     async def disconnect(self):
         """Disconnect from MCP server."""
@@ -54,25 +58,28 @@ class ClaudeMCPClient:
         """Listen for all incoming messages and dispatch them."""
         try:
             async for message in self.ws:
+                logger.debug(f"[ClaudeClient] Received raw message: {message}")
                 data = json.loads(message)
+                logger.debug(f"[ClaudeClient] Received parsed data: {data}")
                 request_id = data.get("id")
-                if request_id and request_id in self.pending_requests:
+                if request_id and request_id in self.pending_requests and ("result" in data or "error" in data):
+                    logger.debug(f"[ClaudeClient] Dispatching response for request_id: {request_id}")
                     # É uma resposta para uma requisição pendente
                     future = self.pending_requests.pop(request_id)
                     if not future.done():
                         future.set_result(data)
                 elif data.get("method") == "handoff_received":
                     # É uma notificação de handoff
-                    print(f"📥 Received handoff notification: {data['params']}")
+                    logger.info(f"[ClaudeClient] 📥 Received handoff notification: {data['params']}")
                     # Aqui você pode enfileirar a notificação para processamento posterior
                 else:
-                    print(f"🤷 Unhandled message: {data}")
+                    logger.warning(f"[ClaudeClient] 🤷 Unhandled message: {data}")
         except asyncio.CancelledError:
-            print("Listener task cancelled.")
+            logger.info("Listener task cancelled.")
         except websockets.exceptions.ConnectionClosedOK:
-            print("Connection closed gracefully.")
+            logger.info("Connection closed gracefully.")
         except Exception as e:
-            print(f"Error in listener task: {e}")
+            logger.error(f"[ClaudeClient] Error in listener task: {e}", exc_info=True)
 
     def _generate_request_id(self) -> str:
         """Generate unique request ID."""
@@ -107,15 +114,6 @@ class ClaudeMCPClient:
         response = await future
         return response
 
-    async def listen_for_handoffs(self):
-        """Listen for incoming handoffs from Gemini."""
-        async for message in self.ws:
-            data = json.loads(message)
-            if data.get("method") == "handoff_received":
-                print(f"📥 Received handoff from Gemini")
-                print(f"Context: {data['params']['context']}")
-                # Process handoff...
-
 # Example usage
 async def main():
     client = ClaudeMCPClient()
@@ -131,7 +129,7 @@ async def main():
     print(f"Handoff result: {result}")
 
     # Listen for responses
-    await client.listen_for_handoffs()
+    # await client.listen_for_handoffs() # Removido
 
 if __name__ == "__main__":
     asyncio.run(main())
