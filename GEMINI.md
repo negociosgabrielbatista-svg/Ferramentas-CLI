@@ -1,5 +1,53 @@
 # GEMINI CLI - CONFIGURACAO DO PROJETO AI DEVTOOLS V2
 
+## 🚀 INÍCIO RÁPIDO - LEIA ISTO PRIMEIRO!
+
+### ⚡ Você acabou de abrir o Gemini CLI? Siga estes 3 passos:
+
+#### PASSO 1: Ler o Handoff Específico (2 min)
+```bash
+# Existe um arquivo GEMINI_START_HERE.md que explica EXATAMENTE o que fazer!
+cat .ai-workspace/handoffs/GEMINI_START_HERE.md
+```
+
+**Este arquivo contém:**
+- ✅ Contexto resumido do que Claude fez
+- ✅ 3 opções de tarefas CLARAS (escolha uma)
+- ✅ Instruções PASSO A PASSO para cada tarefa
+- ✅ Templates prontos para usar
+- ✅ Comandos bash completos
+
+#### PASSO 2: Verificar Handoffs Ativos (1 min)
+```bash
+# Ver se Claude deixou trabalho específico para você
+ls .ai-workspace/handoffs/to_gemini_*.md
+
+# Se existir, ler:
+cat .ai-workspace/handoffs/to_gemini_*.md
+```
+
+#### PASSO 3: Executar Sua Tarefa (tempo variável)
+```bash
+# Escolha uma das 3 opções no GEMINI_START_HERE.md:
+# A) Code Review (30 min) - RECOMENDADO
+# B) Testes E2E (2h) - Avançado
+# C) Documentação (1h) - Rápido
+
+# Siga as instruções detalhadas lá!
+```
+
+### ❓ Ainda Confuso?
+
+**Se você não entendeu o que fazer:**
+1. Leia `.ai-workspace/handoffs/GEMINI_START_HERE.md` linha por linha
+2. Escolha a "Tarefa A (Code Review)" - é a mais simples
+3. Siga o template fornecido
+4. Se tiver dúvida, crie `.ai-workspace/dialogue/active/question_gemini.md`
+
+**Não perca tempo lendo todo este GEMINI.md agora!** Comece com o GEMINI_START_HERE.md.
+
+---
+
 ## ⚠️ PROTOCOLO CRÍTICO DE HANDOFF
 
 **REGRA OBRIGATÓRIA:** SEMPRE criar handoff quando:
