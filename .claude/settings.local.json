@@ -4,7 +4,11 @@
       "Bash(python:*)",
       "Bash(python3:*)",
       "Bash(cmd:*)",
-      "Bash(git add:*)"
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(py --version)",
+      "Bash(./venv/Scripts/python.exe:*)",
+      "Bash(test:*)"
     ],
     "deny": [],
     "ask": []
