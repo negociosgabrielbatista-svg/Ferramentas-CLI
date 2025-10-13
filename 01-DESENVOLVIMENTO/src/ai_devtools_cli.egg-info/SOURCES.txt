@@ -10,5 +10,11 @@ src/doc_intelligence/__init__.py
 src/doc_intelligence/dis_integration.py
 src/learning/__init__.py
 src/mcp/__init__.py
+src/mcp/auth.py
+src/mcp/claude_client.py
+src/mcp/gemini_client.py
+src/mcp/logger.py
+src/mcp/protocol.py
+src/mcp/server.py
 src/memory/__init__.py
 src/search/__init__.py

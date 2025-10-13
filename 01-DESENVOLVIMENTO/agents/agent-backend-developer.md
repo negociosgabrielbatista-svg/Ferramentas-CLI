@@ -10,23 +10,29 @@
 ## 📋 TAREFAS ATIVAS (ATUALIZADO AUTOMATICAMENTE)
 
 ### 🔄 Em Andamento
-- [ ] **MCP Server - Priority 2:** Testes de integração E2E
-  - **Atribuído:** Gemini (análise) + Backend Developer (correções se necessário)
-  - **Status:** Aguardando feedback de Gemini
-  - **Data:** 2025-10-11
-  - **Ref:** `to_gemini_20251011_mcp_priority1_complete.md`
+- [ ] **Semantic Search:** Implementar vector store com ChromaDB
+  - **Atribuído:** Backend Developer + Database Admin (coordenado por Architect)
+  - **Prioridade:** HIGH (Semana 3-4 de V2.0)
+  - **Estimativa:** 80h (2 semanas)
+  - **Status:** Iniciando - Autonomous System Architect invocado
+  - **Ref:** `00-PLANEJAMENTO/v2/ROADMAP-V2-PROFESSIONAL.md`
+  - **Data:** 2025-10-13
 
 ### ⏳ Próximas
-- [ ] **Semantic Search:** Implementar vector store com ChromaDB
-  - **Prioridade:** HIGH (Semana 3-4 de V2.0)
-  - **Estimativa:** 16h
-  - **Ref:** `00-PLANEJAMENTO/v2/ROADMAP-V2-PROFESSIONAL.md`
+- [ ] **Analytics Backend:** FastAPI endpoints e métricas (Semana 5)
+- [ ] **Learning Engine:** Sistema de feedback e padrões (Semana 7)
 
 ### ✅ Recém Completadas
+- [x] **MCP Server - Priority 2:** Testes unitários completos (2025-10-11)
+  - **Arquivos:** `test_mcp_protocol.py`, `test_mcp_auth.py`, `test_mcp_logger.py`
+  - **Testes:** 39/39 passando (100%)
+  - **Melhorias:** Pydantic v2 migration, deprecation fixes
+  - **Commit:** d380cc8, 95f95ad (Gemini)
+
 - [x] **MCP Server - Priority 1:** JSON-RPC 2.0, Auth, Logging (2025-10-11)
-  - **Arquivos:** `protocol.py`, `auth.py`, `logger.py`, `server.py`
+  - **Arquivos:** `protocol.py`, `auth.py`, `logger.py`, `server.py`, clients
   - **Testes:** 39/39 passando
-  - **Commit:** 28e758d
+  - **Commit:** 28e758d (Claude)
 
 ---
 
