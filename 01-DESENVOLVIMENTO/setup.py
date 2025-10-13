@@ -3,8 +3,8 @@ from setuptools import setup, find_packages
 setup(
     name="ai-devtools-cli",
     version="1.0.0",
-    packages=find_packages(where="src"),
-    package_dir={"": "src"},
+    packages=["src"],
+    package_dir={"": "."},
     install_requires=[
         "rich>=13.0.0",
         "click>=8.0.0",
