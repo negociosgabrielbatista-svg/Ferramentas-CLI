@@ -18,3 +18,6 @@ src/mcp/protocol.py
 src/mcp/server.py
 src/memory/__init__.py
 src/search/__init__.py
+src/search/embeddings.py
+src/search/ranking.py
+src/search/semantic_engine.py

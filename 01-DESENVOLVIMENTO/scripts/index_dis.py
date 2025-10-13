@@ -53,18 +53,20 @@ print(f"[INFO] Current collection size: {collection.count()} documents")
 
 # Define content tables to index
 content_tables = {
-    'documentation_content': 'cleaned_content',
-    'technical_concepts': 'description',
-    'code_samples': 'code',
-    'howtos_tutorials': 'content',
-    'api_reference': 'description'
+    'documentation_content': {'content': 'cleaned_content', 'id_col': 'source_id'},
+    'technical_concepts': {'content': 'detailed_explanation', 'id_col': 'doc_content_id'},
+    'code_samples': {'content': 'code_snippet', 'id_col': 'doc_content_id'},
+    'api_reference': {'content': 'description', 'id_col': 'doc_content_id'}
 }
 
 total_indexed = 0
 batch_size = 100
 
-for table_name, content_column in content_tables.items():
+for table_name, config in content_tables.items():
     print(f"\n[INFO] Processing table: {table_name}")
+
+    content_column = config['content']
+    id_column = config['id_col']
 
     # Get total count
     cursor.execute(f"SELECT COUNT(*) FROM {table_name}")
@@ -82,7 +84,7 @@ for table_name, content_column in content_tables.items():
         while offset < total_count:
             # Fetch batch
             query = f"""
-                SELECT id, source_id, {content_column}
+                SELECT id, {id_column}, {content_column}
                 FROM {table_name}
                 WHERE {content_column} IS NOT NULL
                   AND LENGTH({content_column}) > 10
@@ -100,7 +102,7 @@ for table_name, content_column in content_tables.items():
             metadatas = [
                 {
                     "table": table_name,
-                    "source_id": row[1],
+                    "ref_id": row[1],
                     "doc_id": row[0]
                 }
                 for row in batch
