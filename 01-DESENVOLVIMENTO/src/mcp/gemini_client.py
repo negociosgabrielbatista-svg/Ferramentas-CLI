@@ -34,7 +34,7 @@ class GeminiMCPClient:
     async def connect(self):
         """Connect to MCP server."""
         self.ws = await websockets.connect(self.server_url)
-        print(f"✅ Connected to MCP Server: {self.server_url}")
+        print(f"Connected to MCP Server: {self.server_url}")
 
     async def disconnect(self):
         """Disconnect from MCP server."""
