@@ -4,6 +4,9 @@ from pathlib import Path
 import json
 from typing import Dict, Set, List
 
+# Importa o SemanticSearchEngine no topo do módulo
+from src.search.semantic_engine import SemanticSearchEngine
+
 # Mapeamentos para detecção
 EXTENSOES_LINGUAGENS = {
     ".py": "Python", ".js": "JavaScript", ".ts": "TypeScript", ".java": "Java",
@@ -33,6 +36,15 @@ class AnalisadorProjeto:
         if not self.path.exists() or not self.path.is_dir():
             raise FileNotFoundError(f"O diretório do projeto não foi encontrado em: {project_path}")
         self.file_contents_cache = {}
+
+        # Inicializa o Semantic Search Engine com fallback
+        try:
+            self.search_engine = SemanticSearchEngine()
+            print("[INFO] SemanticSearchEngine initialized successfully.")
+        except Exception as e:
+            self.search_engine = None
+            print(f"[WARNING] Could not initialize SemanticSearchEngine: {e}")
+            print("[INFO] Falling back to keyword-based analysis.")
 
     def _get_file_content(self, file_path: Path) -> str:
         if file_path in self.file_contents_cache:
@@ -82,21 +94,44 @@ class AnalisadorProjeto:
             if not content:
                 continue
 
-            # 2. Detecção por arquivos de dependência (Python: requirements.txt, pyproject.toml)
-            if file.name in ['requirements.txt', 'pyproject.toml']:
-                for keyword, fw in FRAMEWORK_KEYWORDS.items():
-                    if keyword in content: frameworks.add(fw)
-                for keyword, db in DATABASE_KEYWORDS.items():
-                    if keyword in content: databases.add(db)
+            # Análise de arquivos de dependência
+            if file.name in ['requirements.txt', 'pyproject.toml', 'package.json']:
+                if self.search_engine:
+                    # 2.a Detecção Semântica
+                    query = f"Identify the software frameworks and databases listed in this dependency file content: {content}"
+                    try:
+                        search_results = self.search_engine.search(query, top_k=10, min_relevance=0.3)
+                        for result in search_results:
+                            tool_name = result.get("metadata", {}).get("tool")
+                            if tool_name:
+                                if tool_name in FRAMEWORK_KEYWORDS: frameworks.add(FRAMEWORK_KEYWORDS[tool_name])
+                                if tool_name in DATABASE_KEYWORDS: databases.add(DATABASE_KEYWORDS[tool_name])
+                    except Exception as e:
+                        print(f"[ERROR] Semantic search failed for {file.name}: {e}")
+                        # Fallback para detecção por keyword se a busca semântica falhar
+                        if file.name != 'package.json':
+                            for keyword, fw in FRAMEWORK_KEYWORDS.items():
+                                if keyword in content: frameworks.add(fw)
+                            for keyword, db in DATABASE_KEYWORDS.items():
+                                if keyword in content: databases.add(db)
+                else:
+                    # 2.b Fallback para detecção por keyword
+                    if file.name != 'package.json':
+                        for keyword, fw in FRAMEWORK_KEYWORDS.items():
+                            if keyword in content: frameworks.add(fw)
+                        for keyword, db in DATABASE_KEYWORDS.items():
+                            if keyword in content: databases.add(db)
             
-            # 3. Detecção por arquivos de dependência (Node.js: package.json)
+            # 3. Detecção por arquivos de dependência (Node.js: package.json) - Mantido por ser preciso
             if file.name == 'package.json':
                 try:
                     pkg_data = json.loads(content)
-                    deps = {**pkg_data.get('dependencies', {}), **pkg_data.get('devdependencies', {})}.keys()
+                    deps = {**pkg_data.get('dependencies', {}), **pkg_data.get('devDependencies', {})}.keys()
                     for dep in deps:
-                        if dep in FRAMEWORK_KEYWORDS: frameworks.add(FRAMEWORK_KEYWORDS[dep])
-                        if dep in DATABASE_KEYWORDS: databases.add(DATABASE_KEYWORDS[dep])
+                        # Remove prefixes like @scope/
+                        clean_dep = dep.split('/')[-1]
+                        if clean_dep in FRAMEWORK_KEYWORDS: frameworks.add(FRAMEWORK_KEYWORDS[clean_dep])
+                        if clean_dep in DATABASE_KEYWORDS: databases.add(DATABASE_KEYWORDS[clean_dep])
                 except json.JSONDecodeError:
                     pass
 
