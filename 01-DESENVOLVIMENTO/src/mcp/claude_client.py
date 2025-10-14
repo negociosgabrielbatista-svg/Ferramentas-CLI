@@ -67,6 +67,7 @@ class ClaudeMCPClient:
                 except Exception as e:
                     logger.error(f"[{self.client_id}] Error awaiting listener task during disconnect: {e}", exc_info=True)
             await self.ws.close()
+            self.ws = None # Set ws to None after closing
             logger.info(f"[{self.client_id}] Disconnected from MCP Server.")
         else:
             logger.debug(f"[{self.client_id}] No active WebSocket connection to disconnect.")

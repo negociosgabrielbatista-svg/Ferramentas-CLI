@@ -8,7 +8,10 @@
       "Bash(git commit:*)",
       "Bash(py --version)",
       "Bash(./venv/Scripts/python.exe:*)",
-      "Bash(test:*)"
+      "Bash(test:*)",
+      "Bash(mkdir:*)",
+      "Bash(py -m pytest tests/ --co -q)",
+      "Bash(rm:*)"
     ],
     "deny": [],
     "ask": []

@@ -2,49 +2,54 @@
 
 ## 🚀 INÍCIO RÁPIDO - LEIA ISTO PRIMEIRO!
 
-### ⚡ Você acabou de abrir o Gemini CLI? Siga estes 3 passos:
+### ⚡ Você acabou de abrir o Gemini CLI? Execute o Protocolo de Inicialização:
 
-#### PASSO 1: Ler o Handoff Específico (2 min)
+#### PASSO 1: Ler GEMINI_START_HERE.md (5 min) [OBRIGATÓRIO]
 ```bash
-# Existe um arquivo GEMINI_START_HERE.md que explica EXATAMENTE o que fazer!
-cat .ai-workspace/handoffs/GEMINI_START_HERE.md
+# Este arquivo contém o protocolo completo de inicialização
+type .ai-workspace\handoffs\GEMINI_START_HERE.md
 ```
 
 **Este arquivo contém:**
-- ✅ Contexto resumido do que Claude fez
+- ✅ Protocolo de Inicialização (4 passos obrigatórios)
+- ✅ Estado atual do projeto V2.0 (50% completo)
 - ✅ 3 opções de tarefas CLARAS (escolha uma)
 - ✅ Instruções PASSO A PASSO para cada tarefa
 - ✅ Templates prontos para usar
 - ✅ Comandos bash completos
 
-#### PASSO 2: Verificar Handoffs Ativos (1 min)
+#### PASSO 2: Verificar Handoffs Específicos (1 min)
 ```bash
 # Ver se Claude deixou trabalho específico para você
-ls .ai-workspace/handoffs/to_gemini_*.md
+dir /B .ai-workspace\handoffs\to_gemini_*.md 2>nul || echo "Sem handoffs específicos"
 
-# Se existir, ler:
-cat .ai-workspace/handoffs/to_gemini_*.md
+# Se existir, ler IMEDIATAMENTE (prioridade máxima):
+type .ai-workspace\handoffs\to_gemini_*.md
 ```
 
-#### PASSO 3: Executar Sua Tarefa (tempo variável)
-```bash
-# Escolha uma das 3 opções no GEMINI_START_HERE.md:
-# A) Code Review (30 min) - RECOMENDADO
-# B) Testes E2E (2h) - Avançado
-# C) Documentação (1h) - Rápido
+**Handoff atual disponível:** `to_gemini_20251013_v2_start.md`
+- Contém 3 opções de tarefas (Code Review, Performance Analysis, Analytics Backend)
+- Escolha baseado no seu tempo disponível
 
-# Siga as instruções detalhadas lá!
+#### PASSO 3: Escolher e Executar Tarefa (tempo variável)
+```bash
+# Opção A: Code Review (30 min) - RECOMENDADO para começar
+# Opção B: Performance Analysis (1-2h) - Benchmarks e profiling
+# Opção C: Analytics Backend (8h) - Implementação avançada
+
+# Siga as instruções detalhadas no GEMINI_START_HERE.md!
 ```
 
 ### ❓ Ainda Confuso?
 
 **Se você não entendeu o que fazer:**
-1. Leia `.ai-workspace/handoffs/GEMINI_START_HERE.md` linha por linha
-2. Escolha a "Tarefa A (Code Review)" - é a mais simples
-3. Siga o template fornecido
-4. Se tiver dúvida, crie `.ai-workspace/dialogue/active/question_gemini.md`
+1. Leia `.ai-workspace/handoffs/GEMINI_START_HERE.md` completamente (5 min)
+2. Execute o Protocolo de Inicialização (4 passos)
+3. Escolha a "Opção A (Code Review)" - é a mais simples
+4. Siga o template fornecido no handoff
+5. Se tiver dúvida, crie QUESTION em `.ai-workspace/dialogue/active/`
 
-**Não perca tempo lendo todo este GEMINI.md agora!** Comece com o GEMINI_START_HERE.md.
+**Não perse tempo lendo todo este GEMINI.md agora!** Comece com o GEMINI_START_HERE.md e o Protocolo de Inicialização.
 
 ---
 

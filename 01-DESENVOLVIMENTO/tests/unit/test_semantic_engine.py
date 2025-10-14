@@ -35,9 +35,14 @@ class TestSemanticSearchEngine:
 
     @pytest.fixture
     def engine(self, mock_chromadb):
-        """Create SemanticSearchEngine instance with mocked ChromaDB."""
+        """Create SemanticSearchEngine instance with mocked ChromaDB and embedding function."""
         mock_client, mock_collection = mock_chromadb
-        engine = SemanticSearchEngine()
+        
+        # Mock the embedding function
+        mock_embedding_function = MagicMock()
+        mock_embedding_function.return_value = [0.1, 0.2, 0.3] # Example embedding
+        
+        engine = SemanticSearchEngine(embedding_function=mock_embedding_function)
         engine.collection = mock_collection
         return engine
 

@@ -17,6 +17,7 @@ import json
 import asyncio
 from datetime import datetime, timedelta
 import uuid
+from contextlib import asynccontextmanager # Importar asynccontextmanager
 
 from .protocol import (
     JSONRPCError,
@@ -39,10 +40,9 @@ logger.addHandler(handler)
 # Evento global para sinalizar que o servidor está pronto
 server_startup_event = asyncio.Event()
 
-app = FastAPI(title="MCP Server V2.0")
-
-@app.on_event("startup")
-async def startup_event_handler():
+# Definir o lifespan event handler
+@asynccontextmanager
+async def lifespan(app: FastAPI):
     logger.info("MCP Server application startup event triggered.")
     server_startup_event.set() # Sinaliza que o servidor está pronto
     logger.debug("server_startup_event.set() called.")
@@ -53,9 +53,7 @@ async def startup_event_handler():
         logger.info("Created mcp_server.ready file.")
     except Exception as e:
         logger.error(f"Failed to create mcp_server.ready file: {e}")
-
-@app.on_event("shutdown")
-async def shutdown_event_handler():
+    yield # O código após o yield será executado no shutdown
     logger.info("MCP Server application shutdown event triggered.")
     # Remover o arquivo .ready no shutdown
     try:
@@ -64,6 +62,8 @@ async def shutdown_event_handler():
             logger.info("Removed mcp_server.ready file.")
     except Exception as e:
         logger.error(f"Failed to remove mcp_server.ready file: {e}")
+
+app = FastAPI(title="MCP Server V2.0", lifespan=lifespan) # Passar o lifespan para o FastAPI
 
 class MCPServer:
     """MCP Server para handoff entre AIs com JSON-RPC 2.0 e autenticação."""

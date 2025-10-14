@@ -29,7 +29,7 @@ class SemanticSearchEngine:
         ...     print(f"{result['relevance_score']:.2f}: {result['content'][:100]}")
     """
 
-    def __init__(self, chromadb_path: Optional[Path] = None):
+    def __init__(self, chromadb_path: Optional[Path] = None, embedding_function: Optional[Any] = None):
         """
         Initialize semantic search engine.
 
@@ -46,9 +46,12 @@ class SemanticSearchEngine:
         self.client = chromadb.PersistentClient(path=str(self.chromadb_path))
 
         # Configure embedding function (same as indexing)
-        self.embedding_function = embedding_functions.SentenceTransformerEmbeddingFunction(
-            model_name="all-MiniLM-L6-v2"
-        )
+        if embedding_function is None:
+            self.embedding_function = embedding_functions.SentenceTransformerEmbeddingFunction(
+                model_name="all-MiniLM-L6-v2"
+            )
+        else:
+            self.embedding_function = embedding_function
 
         # Get collection
         try:
