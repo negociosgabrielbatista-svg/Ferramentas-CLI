@@ -9,7 +9,9 @@ Author: Claude Code (Elite System Architect)
 Date: 2025-10-11
 """
 
+import os
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Query
+from starlette.websockets import WebSocketState # Importar WebSocketState do local correto
 from typing import Dict, Any, Optional
 import json
 import asyncio
@@ -34,7 +36,34 @@ formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(messag
 handler.setFormatter(formatter)
 logger.addHandler(handler)
 
+# Evento global para sinalizar que o servidor está pronto
+server_startup_event = asyncio.Event()
+
 app = FastAPI(title="MCP Server V2.0")
+
+@app.on_event("startup")
+async def startup_event_handler():
+    logger.info("MCP Server application startup event triggered.")
+    server_startup_event.set() # Sinaliza que o servidor está pronto
+    logger.debug("server_startup_event.set() called.")
+    # Criar um arquivo .ready para sinalizar que o servidor está pronto
+    try:
+        with open("mcp_server.ready", "w") as f:
+            f.write("ready")
+        logger.info("Created mcp_server.ready file.")
+    except Exception as e:
+        logger.error(f"Failed to create mcp_server.ready file: {e}")
+
+@app.on_event("shutdown")
+async def shutdown_event_handler():
+    logger.info("MCP Server application shutdown event triggered.")
+    # Remover o arquivo .ready no shutdown
+    try:
+        if os.path.exists("mcp_server.ready"):
+            os.remove("mcp_server.ready")
+            logger.info("Removed mcp_server.ready file.")
+    except Exception as e:
+        logger.error(f"Failed to remove mcp_server.ready file: {e}")
 
 class MCPServer:
     """MCP Server para handoff entre AIs com JSON-RPC 2.0 e autenticação."""
@@ -52,22 +81,9 @@ class MCPServer:
         )
         logger.debug(f"[{client_id}] Starting handle_connection for {client_id}")
 
-        # --- TEMPORARY: Bypass authentication for handshake debugging ---
-        # is_valid, authenticated_client_id = validate_dev_token(token)
-        # if not is_valid:
-        #     logger.warning("Authentication failed: invalid token", extra={"client_id": client_id, "reason": "invalid_token"})
-        #     await websocket.close(code=1008, reason="Invalid authentication token")
-        #     logger.debug(f"[{client_id}] Connection closed due to invalid token.")
-        #     return
-        # if authenticated_client_id != client_id:
-        #     logger.warning("Authentication failed: client ID mismatch", extra={"client_id": client_id, "authenticated_as": authenticated_client_id, "reason": "client_id_mismatch"})
-        #     await websocket.close(code=1008, reason=f"Client ID mismatch: expected {authenticated_client_id}, got {client_id}")
-        #     logger.debug(f"[{client_id}] Connection closed due to client ID mismatch.")
-        #     return
-        # --- END TEMPORARY BYPASS ---
-
+        # --- TEMPORARY: Bypass authentication and message processing for handshake debugging ---
         logger.debug(f"[{client_id}] Pre-accept: preparing handshake.")
-        await websocket.accept(subprotocol="json-rpc-2.0") # Adicionar subprotocol
+        await websocket.accept()
         logger.debug(f"[{client_id}] Post-accept: handshake complete, sending HTTP 101.")
         self.connections[client_id] = websocket
         logger.info(
@@ -76,37 +92,10 @@ class MCPServer:
         )
 
         try:
-            # --- TEMPORARY: Remove message processing loop for handshake debugging ---
-            # logger.debug(f"[{client_id}] Entering WebSocket receive loop.")
-            # while True:
-            #     logger.debug(f"[{client_id}] Waiting for data...")
-            #     data = await websocket.receive_text()
-            #     logger.debug(f"[{client_id}] Received raw data: {data}")
-            #     request = parse_request(data)
-            #     logger.debug(f"[{client_id}] Parsed request: {request}")
-            #     if isinstance(request, dict) and "error" in request:
-            #         logger.error("Failed to parse request", extra={"client_id": client_id, "error": request["error"]["message"], "code": request["error"]["code"]})
-            #         await websocket.send_json(request)
-            #         logger.debug(f"[{client_id}] Sent error response for parse failure.")
-            #         continue
-            #     logger.info(f"Received request: {request.method}", extra={"client_id": client_id, "request_id": request.id, "method": request.method})
-            #     response = await self.handle_message(client_id, request)
-            #     logger.debug(f"[{client_id}] Handled message, response: {response}")
-            #     await websocket.send_json(response)
-            #     if "error" in response:
-            #         logger.error(f"Request failed: {response['error']['message']}", extra={"client_id": client_id, "request_id": request.id, "method": request.method, "error_code": response["error"]["code"]})
-            #     else:
-            #         logger.info(f"Request completed successfully", extra={"client_id": client_id, "request_id": request.id, "method": request.method})
-            # --- END TEMPORARY REMOVAL ---
-
-            # Keep connection alive for testing handshake
-            # Keep connection alive for testing handshake
-            try:
-                while True:
-                    await websocket.receive_text() # Keep receiving to keep connection alive
-            except WebSocketDisconnect:
-                logger.debug(f"[{client_id}] WebSocketDisconnect handled during receive loop.")
-
+            logger.debug(f"[{client_id}] Entering simplified WebSocket receive loop (no processing).")
+            while True:
+                data = await websocket.receive_text()
+                logger.debug(f"[{client_id}] Received raw data: {data} (ignored).")
         except WebSocketDisconnect:
             logger.info(
                 f"Client disconnected",
@@ -124,6 +113,12 @@ class MCPServer:
             if client_id in self.connections:
                 del self.connections[client_id]
             logger.debug(f"[{client_id}] Unexpected exception handled: {e}")
+        finally:
+            # Ensure the WebSocket is properly closed
+            # Check if the WebSocket is not already disconnected
+            if websocket.client_state != WebSocketState.DISCONNECTED:
+                await websocket.close()
+            logger.debug(f"[{client_id}] WebSocket connection ensured to be closed.")
 
     async def handle_message(self, client_id: str, request: JSONRPCRequest) -> Dict[str, Any]:
         """Handle JSON-RPC 2.0 message with validation."""

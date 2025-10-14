@@ -1,18 +1,28 @@
+import os
+import pytest_asyncio
+import threading
+import logging
 import pytest
 import asyncio
 import socket
 from src.mcp import ClaudeMCPClient, GeminiMCPClient
 from src.mcp.protocol import JSONRPCError
-from src.mcp.auth import DEV_TOKENS # Adicionar
+from src.mcp.auth import DEV_TOKENS
 from src.mcp.server import app
 from fastapi.testclient import TestClient
 from httpx import AsyncClient
 import websockets
 import websockets.exceptions
 import uvicorn
-import pytest_asyncio
+from starlette.websockets import WebSocketState
 
-# Função auxiliar para encontrar uma porta livre
+logger = logging.getLogger(__name__)
+logger.setLevel(logging.DEBUG)
+handler = logging.StreamHandler()
+formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+handler.setFormatter(formatter)
+logger.addHandler(handler)
+
 def find_free_port():
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
         s.bind(('localhost', 0))
@@ -20,108 +30,120 @@ def find_free_port():
 
 @pytest_asyncio.fixture(scope="session")
 async def mcp_server():
-    """Start MCP server for testing."""
-    port = find_free_port()
-    server_url = f"ws://localhost:{port}" # URL para websockets
-    http_url = f"http://localhost:{port}" # URL para HTTP (FastAPI TestClient)
-
-    config = uvicorn.Config(app, host="127.0.0.1", port=port, log_level="info")
-    server = uvicorn.Server(config)
-
-    # Iniciar o servidor em segundo plano
-    server_task = asyncio.create_task(server.serve())
-
-    # Aguardar o servidor iniciar usando um mecanismo de espera ativo
-    async with AsyncClient(base_url=http_url) as client:
-        for _ in range(50): # Tentar por até 5 segundos (50 * 0.1s)
-            try:
-                response = await client.get("/health")
-                if response.status_code == 200:
-                    break
-            except Exception:
-                pass
-            await asyncio.sleep(0.1)
-        else:
-            raise RuntimeError("MCP Server failed to start")
-
-    yield server_url # Retornar a URL do servidor
-
-    # Parar o servidor após os testes
-    server_task.cancel()
-    try:
-        await server_task # Aguardar a tarefa ser cancelada
-    except asyncio.CancelledError:
-        pass # Esperado quando a tarefa é cancelada
-    except SystemExit:
-        pass # Capturar SystemExit do uvicorn
+    """Provides a FastAPI TestClient for the MCP server."""
+    with TestClient(app) as client:
+        yield client
 
 @pytest.mark.asyncio
 async def test_handoff_claude_to_gemini(mcp_server):
     """Test complete handoff flow: Claude → Gemini."""
-    server_url = mcp_server # Obter a URL do servidor da fixture
-    # 1. Claude client conecta
-    claude = ClaudeMCPClient(server_url=server_url, token=DEV_TOKENS["claude"]) # Usar token
-    await claude.connect()
+    # Use the TestClient to connect to the WebSocket
+    with mcp_server.websocket_connect(f"/ws/claude?token={DEV_TOKENS["claude"]}") as claude_ws:
+        logger.info("[Test] Claude connected via TestClient.")
+        # 1. Claude client conecta (simulado via TestClient)
+        # ClaudeMCPClient is not needed for direct TestClient interaction
 
-    # 2. Gemini client conecta
-    gemini = GeminiMCPClient(server_url=server_url, token=DEV_TOKENS["gemini"]) # Usar token
-    await gemini.connect()
+        with mcp_server.websocket_connect(f"/ws/gemini?token={DEV_TOKENS["gemini"]}") as gemini_ws:
+            logger.info("[Test] Gemini connected via TestClient.")
+            # 2. Gemini client conecta (simulado via TestClient)
 
-    # 3. Claude faz handoff
-    context = {"task": "test", "data": "importante"}
-    result = await claude.handoff_to_gemini(context, priority="high")
+            # 3. Claude faz handoff (simulado via TestClient)
+            context = {"task": "test", "data": "importante"}
+            request_id = "claude-req-1"
+            message = {
+                "jsonrpc": "2.0",
+                "method": "handoff",
+                "params": {
+                    "to": "gemini",
+                    "context": context,
+                    "priority": "high",
+                    "expires_in": 3600,
+                },
+                "id": request_id
+            }
+            claude_ws.send_json(message)
+            logger.info(f"[Test] Claude sent handoff request: {message}")
 
-    assert result["result"]["status"] == "success"
-    context_id = result["result"]["context_id"]
+            # Esperar a resposta do handoff para Claude
+            claude_response = claude_ws.receive_json()
+            logger.info(f"[Test] Claude received handoff response: {claude_response}")
+            assert claude_response["result"]["status"] == "success"
+            context_id = claude_response["result"]["context_id"]
 
-    # 4. Gemini recebe notificação (async) - Mocking ou escuta real
-    # Por enquanto, vamos assumir que a notificação foi recebida e Gemini sabe o context_id
+            # Esperar a notificação de handoff para Gemini
+            gemini_notification = gemini_ws.receive_json()
+            logger.info(f"[Test] Gemini received handoff notification: {gemini_notification}")
+            assert gemini_notification["method"] == "handoff_received"
+            assert gemini_notification["params"]["context_id"] == context_id
 
-    # 5. Gemini busca context
-    ctx_result = await gemini.get_context(context_id)
-    assert ctx_result["result"]["context"] == context
+            # 5. Gemini busca context (simulado via TestClient)
+            request_id_gemini = "gemini-req-1"
+            get_context_message = {
+                "jsonrpc": "2.0",
+                "method": "get_context",
+                "params": {
+                    "context_id": context_id,
+                },
+                "id": request_id_gemini
+            }
+            gemini_ws.send_json(get_context_message)
+            logger.info(f"[Test] Gemini sent get_context request: {get_context_message}")
 
-    # Desconectar clientes
-    await claude.disconnect()
-    await gemini.disconnect()
+            gemini_context_response = gemini_ws.receive_json()
+            logger.info(f"[Test] Gemini received get_context response: {gemini_context_response}")
+            assert gemini_context_response["result"]["context"] == context
+
+    # Desconectar clientes (TestClient gerencia automaticamente)
 
 @pytest.mark.asyncio
 async def test_authentication_invalid_token(mcp_server):
     """Test authentication with invalid token."""
-    server_url = mcp_server # Obter a URL do servidor da fixture
-    # Tentar conectar com token inválido
-    # Tentar conectar com token inválido
-    with pytest.raises(websockets.exceptions.InvalidStatus) as exc: # Mudar para InvalidStatus
-        # Usar um token inválido que não seja um DEV_TOKEN
-        await websockets.connect(
-            f"{server_url}/ws/claude?token=invalid_token", # Usar a URL do servidor
-            open_timeout=5 # Timeout curto para falhar rápido
-        )
+    with pytest.raises(websockets.exceptions.InvalidStatus) as exc:
+        with mcp_server.websocket_connect(
+            f"/ws/claude?token=invalid_token"
+        ) as ws:
+            # A conexão deve falhar antes de chegar aqui
+            pass
+    assert exc.value.status_code == 401 # Ou o código de erro apropriado do FastAPI
 
 @pytest.mark.asyncio
 async def test_context_expiration(mcp_server):
     """Test context expiration."""
-    server_url = mcp_server # Obter a URL do servidor da fixture
-    claude = ClaudeMCPClient(server_url=server_url, token=DEV_TOKENS["claude"]) # Usar token
-    await claude.connect()
+    with mcp_server.websocket_connect(f"/ws/claude?token={DEV_TOKENS["claude"]}") as claude_ws:
+        with mcp_server.websocket_connect(f"/ws/gemini?token={DEV_TOKENS["gemini"]}") as gemini_ws:
+            # Handoff com expires_in=1 segundo
+            context = {"test": "data"}
+            request_id = "claude-req-exp-1"
+            message = {
+                "jsonrpc": "2.0",
+                "method": "handoff",
+                "params": {
+                    "to": "gemini",
+                    "context": context,
+                    "priority": "high",
+                    "expires_in": 1,
+                },
+                "id": request_id
+            }
+            claude_ws.send_json(message)
+            claude_response = claude_ws.receive_json()
+            context_id = claude_response["result"]["context_id"]
 
-    gemini = GeminiMCPClient(server_url=server_url, token=DEV_TOKENS["gemini"]) # Usar token
-    await gemini.connect()
+            # Aguardar expiração
+            await asyncio.sleep(2)
 
-    # Handoff com expires_in=1 segundo
-    result = await claude.handoff_to_gemini(
-        context={"test": "data"},
-        expires_in=1
-    )
-    context_id = result["result"]["context_id"]
+            # Tentar get_context (deve falhar)
+            request_id_gemini = "gemini-req-exp-1"
+            get_context_message = {
+                "jsonrpc": "2.0",
+                "method": "get_context",
+                "params": {
+                    "context_id": context_id,
+                },
+                "id": request_id_gemini
+            }
+            gemini_ws.send_json(get_context_message)
+            gemini_context_response = gemini_ws.receive_json()
 
-    # Aguardar expiração
-    await asyncio.sleep(2)
-
-    # Tentar get_context (deve falhar)
-    ctx_result = await gemini.get_context(context_id)
-    assert "error" in ctx_result
-    assert ctx_result["error"]["code"] == JSONRPCError.CONTEXT_EXPIRED.value
-
-    await claude.disconnect()
-    await gemini.disconnect()
+            assert "error" in gemini_context_response
+            assert gemini_context_response["error"]["code"] == JSONRPCError.CONTEXT_EXPIRED.value

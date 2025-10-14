@@ -38,48 +38,64 @@ class GeminiMCPClient:
         self.listener_task: Optional[asyncio.Task] = None
 
     async def connect(self):
-        """Connect to MCP server."""
-        self.ws = await websockets.connect(self.server_url, open_timeout=5)
-        self.listener_task = asyncio.create_task(self._listen_for_messages())
-        logger.info(f"Connected to MCP Server: {self.server_url}")
+        logger.debug(f"[{self.client_id}] Attempting to connect to {self.server_url} with open_timeout=5.")
+        try:
+            self.ws = await websockets.connect(self.server_url, open_timeout=5)
+            logger.info(f"[{self.client_id}] Successfully connected to MCP Server: {self.server_url}")
+            self.listener_task = asyncio.create_task(self._listen_for_messages())
+            logger.debug(f"[{self.client_id}] Listener task created.")
+        except asyncio.TimeoutError as e:
+            logger.error(f"[{self.client_id}] Connection timed out after 5 seconds: {e}", exc_info=True)
+            raise
+        except websockets.exceptions.InvalidStatus as e:
+            logger.error(f"[{self.client_id}] Connection failed with invalid status: {e.status_code} - {e.headers}", exc_info=True)
+            raise
+        except Exception as e:
+            logger.error(f"[{self.client_id}] Unexpected error during connection: {e}", exc_info=True)
+            raise
 
     async def disconnect(self):
-        """Disconnect from MCP server."""
+        logger.debug(f"[{self.client_id}] Attempting to disconnect.")
         if self.ws:
             if self.listener_task:
                 self.listener_task.cancel()
                 try:
                     await self.listener_task
+                    logger.debug(f"[{self.client_id}] Listener task cancelled and awaited.")
                 except asyncio.CancelledError:
-                    pass
+                    logger.debug(f"[{self.client_id}] Listener task was already cancelled.")
+                except Exception as e:
+                    logger.error(f"[{self.client_id}] Error awaiting listener task during disconnect: {e}", exc_info=True)
             await self.ws.close()
+            logger.info(f"[{self.client_id}] Disconnected from MCP Server.")
+        else:
+            logger.debug(f"[{self.client_id}] No active WebSocket connection to disconnect.")
 
     async def _listen_for_messages(self):
-        """Listen for all incoming messages and dispatch them."""
+        logger.debug(f"[{self.client_id}] Listener task started.")
         try:
             async for message in self.ws:
-                logger.debug(f"[GeminiClient] Received raw message: {message}")
+                logger.debug(f"[{self.client_id}] Received raw message: {message}")
                 data = json.loads(message)
-                logger.debug(f"[GeminiClient] Received parsed data: {data}")
+                logger.debug(f"[{self.client_id}] Received parsed data: {data}")
                 request_id = data.get("id")
                 if request_id and request_id in self.pending_requests and ("result" in data or "error" in data):
-                    logger.debug(f"[GeminiClient] Dispatching response for request_id: {request_id}")
-                    # É uma resposta para uma requisição pendente
+                    logger.debug(f"[{self.client_id}] Dispatching response for request_id: {request_id}")
                     future = self.pending_requests.pop(request_id)
                     if not future.done():
                         future.set_result(data)
                 elif data.get("method") == "handoff_received":
-                    # É uma notificação de handoff
-                    logger.info(f"[GeminiClient] 📥 Received handoff notification: {data['params']}")
-                    # Aqui você pode enfileirar a notificação para processamento posterior
+                    logger.info(f"[{self.client_id}] 📥 Received handoff notification: {data['params']}")
                 else:
-                    logger.warning(f"[GeminiClient] 🤷 Unhandled message: {data}")
+                    logger.warning(f"[{self.client_id}] 🤷 Unhandled message: {data}")
         except asyncio.CancelledError:
-            logger.info("Listener task cancelled.")
+            logger.info(f"[{self.client_id}] Listener task cancelled gracefully.")
         except websockets.exceptions.ConnectionClosedOK:
-            logger.info("Connection closed gracefully.")
+            logger.info(f"[{self.client_id}] Connection closed gracefully by server.")
+        except websockets.exceptions.ConnectionClosedError as e:
+            logger.error(f"[{self.client_id}] Connection closed with error: {e.code} - {e.reason}", exc_info=True)
         except Exception as e:
-            logger.error(f"[GeminiClient] Error in listener task: {e}", exc_info=True)
+            logger.error(f"[{self.client_id}] Error in listener task: {e}", exc_info=True)
 
     def _generate_request_id(self) -> str:
         """Generate unique request ID."""
