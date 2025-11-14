@@ -1,0 +1,53 @@
+{
+  "description": "Configuração do Gemini CLI para auto-commit e push",
+  "version": "1.0.0",
+  "git": {
+    "autoCommit": {
+      "enabled": true,
+      "branch": "claude/share-local-directories-01FAvuCQo7KEXAn8pjk99vxC",
+      "repository": "https://github.com/negociosgabrielbatista-svg/CATAP-V5.0-Compliant---Triple-MCP-Stack.git",
+      "commitMessagePrefix": "Auto-commit: Mudanças via Gemini CLI",
+      "pullBeforePush": true,
+      "rebaseOnPull": true
+    },
+    "hooks": {
+      "afterEdit": "python3 .claude/hooks/gemini-auto-commit.py",
+      "beforePush": "git pull origin claude/share-local-directories-01FAvuCQo7KEXAn8pjk99vxC --rebase",
+      "afterPush": "echo '✅ Mudanças sincronizadas com GitHub'"
+    }
+  },
+  "workflow": {
+    "steps": [
+      {
+        "name": "pull",
+        "command": "git pull origin claude/share-local-directories-01FAvuCQo7KEXAn8pjk99vxC --rebase",
+        "description": "Sincronizar com repositório remoto"
+      },
+      {
+        "name": "add",
+        "command": "git add .",
+        "description": "Adicionar todas as mudanças"
+      },
+      {
+        "name": "commit",
+        "command": "git commit -m 'Auto-commit: Mudanças via Gemini CLI - $(date +\"%Y-%m-%d %H:%M:%S\")'",
+        "description": "Criar commit com timestamp"
+      },
+      {
+        "name": "push",
+        "command": "git push -u origin claude/share-local-directories-01FAvuCQo7KEXAn8pjk99vxC",
+        "description": "Enviar para GitHub"
+      }
+    ]
+  },
+  "aliases": {
+    "sync": "git pull origin claude/share-local-directories-01FAvuCQo7KEXAn8pjk99vxC --rebase",
+    "push-all": "git add . && git commit -m 'Auto-commit: $(date +\"%Y-%m-%d %H:%M:%S\")' && git push -u origin claude/share-local-directories-01FAvuCQo7KEXAn8pjk99vxC",
+    "auto": "python3 .claude/hooks/gemini-auto-commit.py"
+  },
+  "notifications": {
+    "onSuccess": "✅ Commit e push realizados com sucesso!",
+    "onError": "❌ Erro ao sincronizar. Execute manualmente: git push -u origin claude/share-local-directories-01FAvuCQo7KEXAn8pjk99vxC",
+    "onConflict": "⚠️  Conflito detectado. Resolva manualmente e execute novamente."
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "description": "Configuração do Claude Code para auto-commit e push",
+  "autoCommit": {
+    "enabled": true,
+    "branch": "claude/share-local-directories-01FAvuCQo7KEXAn8pjk99vxC",
+    "repository": "https://github.com/negociosgabrielbatista-svg/CATAP-V5.0-Compliant---Triple-MCP-Stack.git"
+  },
+  "hooks": {
+    "afterEdit": "bash .claude/hooks/auto-commit.sh"
+  }
+}
